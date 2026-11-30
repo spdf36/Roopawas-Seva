@@ -204,15 +204,17 @@ export function RequestRow({ r, to, showCitizen }: { r: Request; to: string; sho
   );
 }
 
-/** Prompts a visitor to log in (or register) before applying or raising a complaint. */
+/** Prompts a visitor to log in before applying or raising a complaint. Accounts are made by the Panchayat office. */
 export function NeedLogin({ next }: { next: string }) {
   const { t } = useT();
   return (
     <div className="card row wrap" style={{ background: 'var(--blue-soft)', borderColor: '#bcd3f5' }}>
       <Icon name="account-lock-outline" size={30} color="var(--navy)" />
-      <p className="grow">{t('आवेदन करने के लिए नागरिक के रूप में लॉगिन करें।', 'Log in as a citizen to apply.')}</p>
+      <p className="grow">
+        {t('आवेदन करने के लिए नागरिक के रूप में लॉगिन करें।', 'Log in as a citizen to apply.')}{' '}
+        <span className="small sub">{t('खाता नहीं है? खाता बनवाने के लिए ग्राम पंचायत कार्यालय आएँ।', 'No account? Visit the Gram Panchayat office to get an account.')}</span>
+      </p>
       <Link to={`/login?next=${encodeURIComponent(next)}`} className="btn sm" style={tint('var(--navy)')}><Icon name="login" size={17} />{t('लॉगिन करें', 'Log in')}</Link>
-      <Link to="/register" className="btn sm outline" style={tint('var(--green)')}>{t('पंजीकरण करें', 'Register')}</Link>
     </div>
   );
 }

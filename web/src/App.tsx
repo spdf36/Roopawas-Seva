@@ -10,8 +10,8 @@ import { Complaint } from './pages/Complaint';
 import { Dashboard } from './pages/Dashboard';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
+import { DeleteAccount, Privacy } from './pages/Privacy';
 import { Profile } from './pages/Profile';
-import { Register } from './pages/Register';
 import { RequestPage, Requests } from './pages/Requests';
 import { Schemes } from './pages/Schemes';
 import { Updates } from './pages/Updates';
@@ -50,8 +50,9 @@ export default function App() {
         <Route path="yojnas" element={<Yojnas />} />
         <Route path="yojnas/:id" element={<YojnaPage />} />
         <Route path="about" element={<About />} />
+        <Route path="privacy" element={<Privacy />} />
+        <Route path="delete-account" element={<DeleteAccount />} />
         <Route path="login" element={<GuestOnly><Login /></GuestOnly>} />
-        <Route path="register" element={<GuestOnly><Register /></GuestOnly>} />
         <Route path="profile" element={<RequireRole roles={CITIZEN}><Profile /></RequireRole>} />
         <Route path="complaint" element={<RequireRole roles={CITIZEN}><Complaint /></RequireRole>} />
         <Route path="requests" element={<RequireRole roles={CITIZEN}><Requests /></RequireRole>} />

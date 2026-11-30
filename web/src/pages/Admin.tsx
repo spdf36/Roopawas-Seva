@@ -1,16 +1,18 @@
 import {
-  CATEGORIES, DAY, DEPARTMENTS, DESIGNATIONS, FLOW, Icon as IconName, L, OCCUPATIONS, OVERDUE_DAYS, ROLE_NAME, Request, RequestFilter, STATUS, Status,
+  CATEGORIES, DAY, DEPARTMENTS, defaultPin, DESIGNATIONS, FLOW, Icon as IconName, L, OCCUPATIONS, OVERDUE_DAYS, ROLE_NAME, Request, RequestFilter, STATUS, Status,
   WARDS, daysOpen, fmtDate, isClosed, nextStatuses,
 } from '@shared/data';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError, NewAdmin, RequestQuery, RequestSort } from '../api';
 import {
-  useAccounts, useCreateAdmin, useLogout, useRemoveAccount, useRequest, useRequests, useSetAccountActive, useUpdateStatus, useVillageStats,
+  useAccounts, useCreateAdmin, useCreateCitizen, useLogout, useRemoveAccount, useResetPin, useRequest, useRequests, useSetAccountActive, useUpdateStatus, useVillageStats,
 } from '../api/hooks';
 import {
   Badge, Chips, Empty, Field, Icon, Loaded, PageHead, ReopenedBadge, RequestSummary, Select, StatusBadge, TextArea, Timeline, tint, useErrorText,
 } from '../components/ui';
+import { ChangePin } from '../components/ChangePin';
+import { CitizenFields, CitizenForm, EMPTY_CITIZEN, useValidateCitizen } from '../components/CitizenFields';
 import { useFilterOptions } from '../filters';
 import { useT, useUser } from '../store';
 
@@ -110,6 +112,7 @@ export function AdminHome() {
           </div>
         )}
       </Loaded>
+      <div style={{ marginTop: 16, maxWidth: 420 }}><ChangePin /></div>
     </>
   );
 }
@@ -414,17 +417,27 @@ export function AdminUsers() {
   const accounts = useAccounts('citizen');
   const requests = useRequests();
   const setActive = useSetAccountActive();
+  const resetPin = useResetPin();
+  const remove = useRemoveAccount();
   const errorText = useErrorText();
+  const [notice, setNotice] = useState('');
+  const actionError = setActive.error ?? resetPin.error ?? remove.error;
   const label = (list: { id: string; name: L }[], id?: string) => {
     const hit = list.find((o) => o.id === id);
     return hit ? tl(hit.name) : '—';
   };
   const citizens = accounts.data ? [...accounts.data].sort((a, b) => b.createdAt - a.createdAt) : undefined;
+  const [adding, setAdding] = useState(false);
 
   return (
     <>
-      <PageHead icon="account-multiple-outline" title={t('उपयोगकर्ता प्रबंधन', 'User Management')} subtitle={citizens ? t(`${citizens.length} पंजीकृत नागरिक`, `${citizens.length} registered citizens`) : undefined} />
-      {setActive.isError ? <div className="error" style={{ marginBottom: 10 }}>{errorText(setActive.error)}</div> : null}
+      <PageHead
+        icon="account-multiple-outline" title={t('उपयोगकर्ता प्रबंधन', 'User Management')} subtitle={citizens ? t(`${citizens.length} पंजीकृत नागरिक`, `${citizens.length} registered citizens`) : undefined}
+        right={adding ? null : <button className="btn sm" style={tint('var(--green)')} onClick={() => setAdding(true)}><Icon name="account-plus" size={17} />{t('नया नागरिक जोड़ें', 'Add citizen')}</button>}
+      />
+      {adding ? <NewCitizen onClose={() => setAdding(false)} /> : null}
+      {actionError ? <div className="error" style={{ marginBottom: 10 }}>{errorText(actionError)}</div> : null}
+      {notice ? <div className="ok row" style={{ gap: 6, marginBottom: 10 }}><Icon name="check-circle" />{notice}</div> : null}
       <Loaded q={accounts}>
         {() => (
           <div className="card table-wrap" style={{ padding: 0 }}>
@@ -447,9 +460,33 @@ export function AdminUsers() {
                       </Link>
                     </td>
                     <td>
-                      <button className="btn sm outline" style={tint(u.active ? 'var(--red)' : 'var(--green)')} disabled={setActive.isPending} onClick={() => setActive.mutate({ id: u.id, active: !u.active })}>
-                        {u.active ? t('निष्क्रिय करें', 'Deactivate') : t('सक्रिय करें', 'Activate')}
-                      </button>
+                      <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+                        <button className="btn sm outline" style={tint(u.active ? 'var(--amber)' : 'var(--green)')} disabled={setActive.isPending} onClick={() => setActive.mutate({ id: u.id, active: !u.active })}>
+                          {u.active ? t('निष्क्रिय करें', 'Deactivate') : t('सक्रिय करें', 'Activate')}
+                        </button>
+                        <button
+                          className="btn sm outline" style={tint('var(--navy)')} disabled={resetPin.isPending}
+                          title={t('भूला हुआ पिन: मोबाइल नंबर के आखिरी 4 अंक पर वापस करें', 'Forgotten PIN: set it back to the last 4 digits of the mobile number')}
+                          onClick={() => {
+                            if (!window.confirm(t(`${u.name} का पिन ${defaultPin(u.mobile)} (मोबाइल के आखिरी 4 अंक) कर दें?`, `Reset the PIN of ${u.name} to ${defaultPin(u.mobile)} (last 4 digits of the mobile)?`))) return;
+                            setNotice('');
+                            resetPin.mutate(u.id, { onSuccess: () => setNotice(t(`${u.name} का पिन अब ${defaultPin(u.mobile)} है।`, `The PIN of ${u.name} is now ${defaultPin(u.mobile)}.`)) });
+                          }}
+                        >
+                          {t('पिन रीसेट', 'Reset PIN')}
+                        </button>
+                        <button
+                          className="btn sm outline" style={tint('var(--red)')} disabled={remove.isPending}
+                          title={t('खाता और उसकी सारी शिकायतें/आवेदन हटाएँ', 'Delete the account and all its complaints/applications')}
+                          onClick={() => {
+                            if (!window.confirm(t(`${u.name} का खाता और उनकी सभी शिकायतें, आवेदन और फोटो हमेशा के लिए हटाएँ?`, `Permanently delete the account of ${u.name} and all their complaints, applications and photos?`))) return;
+                            setNotice('');
+                            remove.mutate(u.id, { onSuccess: () => setNotice(t(`${u.name} का खाता हटा दिया गया।`, `The account of ${u.name} was deleted.`)) });
+                          }}
+                        >
+                          <Icon name="delete-outline" size={16} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -459,6 +496,51 @@ export function AdminUsers() {
         )}
       </Loaded>
     </>
+  );
+}
+
+/**
+ * Citizens cannot sign up themselves: staff create the account here (e.g. at the Panchayat office) and give the
+ * citizen their mobile number + PIN for logging in.
+ */
+function NewCitizen({ onClose }: { onClose: () => void }) {
+  const { t } = useT();
+  const create = useCreateCitizen();
+  const validate = useValidateCitizen();
+  const errorText = useErrorText();
+  const [form, setForm] = useState<CitizenForm>(EMPTY_CITIZEN);
+  const [error, setError] = useState('');
+  const [created, setCreated] = useState('');
+
+  const submit = () => {
+    const problem = validate(form, true);
+    if (problem) return setError(problem);
+    create.mutate({ ...form, name: form.name.trim(), family: form.family.trim() }, {
+      onSuccess: (u) => {
+        setCreated(t(
+          `${u.name} का खाता बन गया। लॉगिन: ${u.mobile}, पिन: ${defaultPin(u.mobile)}। उन्हें लॉगिन के बाद पिन बदलने को कहें।`,
+          `Account created for ${u.name}. Login: ${u.mobile}, PIN: ${defaultPin(u.mobile)}. Ask them to change the PIN after logging in.`,
+        ));
+        setForm(EMPTY_CITIZEN);
+      },
+      onError: (e) => setError(e instanceof ApiError && e.code === 'exists' ? t('यह मोबाइल नंबर पहले से पंजीकृत है।', 'This mobile number is already registered.') : errorText(e)),
+    });
+  };
+
+  return (
+    <form className="card stack" style={{ marginBottom: 16, maxWidth: 640 }} onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <h3>{t('नया नागरिक जोड़ें', 'Add a citizen')}</h3>
+      <p className="small sub">{t('नागरिक अपने मोबाइल नंबर से लॉगिन करेंगे। पहला पिन मोबाइल नंबर के आखिरी 4 अंक है, जिसे वे बाद में बदल सकते हैं।', 'The citizen logs in with their mobile number. The first PIN is the last 4 digits of the number; they can change it later.')}</p>
+      <CitizenFields form={form} onChange={(patch) => { setForm({ ...form, ...patch }); setError(''); setCreated(''); }} mobileEditable />
+      {error ? <div className="error">{error}</div> : null}
+      {created ? <div className="ok row" style={{ gap: 6 }}><Icon name="check-circle" />{created}</div> : null}
+      <div className="row wrap">
+        <button type="submit" className="btn" style={tint('var(--green)')} disabled={create.isPending}>
+          <Icon name={create.isPending ? 'loading' : 'account-plus'} spin={create.isPending} />{t('खाता बनाएँ', 'Create account')}
+        </button>
+        <button type="button" className="btn outline" onClick={onClose}>{t('बंद करें', 'Close')}</button>
+      </div>
+    </form>
   );
 }
 

@@ -33,6 +33,26 @@ npm run typecheck
 npm run lint
 ```
 
+## Build for the Play Store (EAS)
+
+`eas.json` has two profiles, both using the live server (`https://api.roopawas.in`):
+
+| Profile | Makes | For |
+| --- | --- | --- |
+| `production` | A signed `.aab` (versionCode goes up by itself) | Uploading to the Play Store |
+| `preview` | A signed `.apk` | Installing on test phones |
+
+```bash
+npx eas-cli@latest login                  # free Expo account
+npx eas-cli@latest init                   # once: links this folder to an Expo project (adds its ID to app.json)
+npx eas-cli@latest build -p android --profile production
+```
+
+The first build asks to create the Android signing key; let EAS create and keep it (it is needed for every
+future update, so do not lose the Expo account). Download the `.aab` from the link it prints and upload it in
+the Play Console (Testing → Internal testing first). Later, `npx eas-cli@latest submit -p android` can upload it
+for you once a Play service-account key is set up.
+
 ## Build the demo APK
 
 ```bash
@@ -69,7 +89,8 @@ serves every role. Demo accounts are listed on the login screen (tap one to fill
 README for the full list.
 
 1. As a visitor: home, **ग्राम विकास योजनाएँ** (Village Yojnas), notices, village dashboard, help.
-2. **पंजीकरण करें** – details, any 4-digit OTP, then choose a PIN. You are logged in as the new citizen.
+2. Log in as `sarpanch`, **उपयोगकर्ता प्रबंधन** → **नया नागरिक जोड़ें**: the citizen's details. Log out and log in as
+   that citizen: their mobile number, and its last 4 digits as the PIN (change it under **अन्य → पिन बदलें**).
 3. **मेरी समस्या** – raise a complaint with a photo and your GPS location; you get a number like
    `RP-2026-00129`. Track it under **मेरी आवेदनें**. Apply for a scheme under **योजनाएँ**.
 4. Log in as `superadmin` / `0000` → **एडमिन प्रबंधन** to create an admin.

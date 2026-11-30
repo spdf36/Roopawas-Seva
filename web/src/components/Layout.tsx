@@ -90,6 +90,10 @@ export function Layout() {
             <div>{t('ग्राम पंचायत रूपावास की डिजिटल सेवा', 'The digital service of Gram Panchayat Roopawas')}</div>
           </div>
           <div>{t('मिलकर बनाएं बेहतर रूपावास', 'Together, let us build a better Roopawas')}</div>
+          <div className="row" style={{ gap: 12 }}>
+            <Link to="/privacy" style={{ color: '#fff' }}>{t('गोपनीयता नीति', 'Privacy policy')}</Link>
+            <Link to="/delete-account" style={{ color: '#fff' }}>{t('खाता हटवाएँ', 'Delete account')}</Link>
+          </div>
           {/* Only a demo server can be reset. */}
           {demo ? (
             <button

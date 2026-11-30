@@ -49,10 +49,9 @@ export function createHttpApi(baseUrl: string, getToken: () => string | null): A
 
     login: (loginId, pin) => send('POST', '/auth/login', { loginId, pin }),
     logout: () => send('POST', '/auth/logout'),
-    sendOtp: (mobile) => send('POST', '/auth/otp', { mobile }),
-    register: (details, otp, pin) => send('POST', '/auth/register', { details, otp, pin }),
     me: () => get('/auth/me'),
     updateProfile: (patch) => send('PATCH', '/auth/me', patch),
+    changePin: (current, pin) => send('POST', '/auth/pin', { current, pin }),
 
     listRequests: async (query: RequestQuery = {}) => {
       // Built by hand: React Native's URLSearchParams is incomplete.
@@ -97,6 +96,8 @@ export function createHttpApi(baseUrl: string, getToken: () => string | null): A
 
     listAccounts: (filter) => get(`/accounts?role=${id(filter)}`),
     createAdmin: (a) => send('POST', '/accounts', a),
+    createCitizen: (details) => send('POST', '/accounts/citizens', details),
+    resetPin: (aid) => send('POST', `/accounts/${id(aid)}/reset-pin`),
     setAccountActive: (aid, active) => send('PATCH', `/accounts/${id(aid)}`, { active }),
     removeAccount: (aid) => send('DELETE', `/accounts/${id(aid)}`),
 

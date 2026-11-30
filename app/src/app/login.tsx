@@ -1,6 +1,5 @@
 import { ROLE_NAME, Role } from '@shared/data';
 import { DEMO_LOGINS } from '@shared/seed';
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLogin, useServerInfo } from '../api/hooks';
@@ -13,7 +12,6 @@ const ROLE_ICON: Record<Role, IconName> = { citizen: 'account', admin: 'account-
 
 export default function Login() {
   const { t, tl } = useT();
-  const router = useRouter();
   const login = useLogin();
   const info = useServerInfo();
   const errorText = useErrorText();
@@ -46,12 +44,7 @@ export default function Login() {
         />
         <ErrorText text={login.isError ? errorText(login.error) : undefined} />
         <Btn label={t('लॉगिन करें', 'Log in')} icon="login" color={C.navy} onPress={submit} busy={login.isPending} disabled={!loginId.trim() || pin.length !== 4} />
-        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 }}>
-          <Txt size={14} color={C.sub}>{t('नए नागरिक हैं?', 'New citizen?')}</Txt>
-          <Pressable onPress={() => router.replace('/register')} accessibilityRole="link" hitSlop={8}>
-            <Txt w="b" size={14} color={C.green}>{t('पंजीकरण करें', 'Register')}</Txt>
-          </Pressable>
-        </View>
+        <Txt size={14} color={C.sub} center>{t('नए नागरिक हैं? खाता बनवाने के लिए ग्राम पंचायत कार्यालय आएँ।', 'New citizen? Visit the Gram Panchayat office to get an account.')}</Txt>
       </Card>
 
       {/* Only a demo has these accounts. */}

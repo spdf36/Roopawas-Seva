@@ -178,6 +178,11 @@ export const REOPEN_STATUS: Status = 'under_review';
 
 export const DAY = 86400000;
 
+/** The public website; the app links to its privacy policy and account-deletion pages (Play Store requires both). */
+export const SITE_URL = 'https://roopawas.in';
+/** Where people can write about their data, shown on the privacy and deletion pages. Empty = not shown. */
+export const CONTACT_EMAIL = '';
+
 // ---------- Notices ----------
 export type NoticeTag = 'govt' | 'panchayat' | 'health';
 /** `updatedAt` is set when a published notice is edited. */
@@ -341,6 +346,8 @@ export const normaliseLoginId = (v: string) => v.replace(/\s+/g, '').toLowerCase
 /** An Indian mobile number: 10 digits starting with 6–9. */
 export const isMobile = (v: string) => /^[6-9]\d{9}$/.test(v);
 export const isPin = (v: string) => /^\d{4}$/.test(v);
+/** A new citizen's PIN, and what a PIN reset sets: the last 4 digits of the mobile number. The user then changes it. */
+export const defaultPin = (mobile: string) => mobile.slice(-4);
 /** A staff user ID, already normalised: 3–20 characters, starting with a letter (a-z, 0-9, . _ -). */
 export const isStaffLoginId = (v: string) => /^[a-z][a-z0-9._-]{2,19}$/.test(v);
 

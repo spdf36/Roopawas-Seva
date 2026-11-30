@@ -83,7 +83,7 @@ export function Home() {
                   <Link to="/complaint" className="btn" style={tint('var(--orange)')}><Icon name="bullhorn" />{t('शिकायत दर्ज करें', 'Raise a complaint')}</Link>
                   <Link to={profile ? '/schemes' : '/login'} className="btn outline" style={tint('var(--green)')}>
                     <Icon name={profile ? 'bank' : 'login'} />
-                    {profile ? t('मेरे लिए योजनाएँ', 'Schemes for me') : t('लॉगिन / पंजीकरण', 'Log in / Register')}
+                    {profile ? t('मेरे लिए योजनाएँ', 'Schemes for me') : t('लॉगिन करें', 'Log in')}
                   </Link>
                 </>
               )}

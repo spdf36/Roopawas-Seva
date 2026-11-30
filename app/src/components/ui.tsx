@@ -480,7 +480,7 @@ export function Loaded<T>({ q, notFound, children }: { q: UseQueryResult<T>; not
   return <>{children(q.data)}</>;
 }
 
-/** Prompts a visitor to log in (or register) before applying, raising a complaint or tracking requests. */
+/** Prompts a visitor to log in before applying, raising a complaint or tracking requests. Accounts are made by the Panchayat office. */
 export function NeedLogin({ text }: { text?: string }) {
   const { t } = useT();
   const router = useRouter();
@@ -490,10 +490,8 @@ export function NeedLogin({ text }: { text?: string }) {
         <Ico name="account-lock-outline" size={28} color={C.navy} />
         <Txt style={{ flex: 1 }}>{text ?? t('आवेदन करने के लिए नागरिक के रूप में लॉगिन करें।', 'Log in as a citizen to apply.')}</Txt>
       </Row>
-      <Row>
-        <Btn small color={C.navy} icon="login" label={t('लॉगिन करें', 'Log in')} onPress={() => router.push('/login')} style={{ flex: 1 }} />
-        <Btn small outline color={C.green} label={t('पंजीकरण करें', 'Register')} onPress={() => router.push('/register')} style={{ flex: 1 }} />
-      </Row>
+      <Btn small color={C.navy} icon="login" label={t('लॉगिन करें', 'Log in')} onPress={() => router.push('/login')} />
+      <Txt size={12} color={C.sub}>{t('खाता नहीं है? खाता बनवाने के लिए ग्राम पंचायत कार्यालय आएँ।', 'No account? Visit the Gram Panchayat office to get an account.')}</Txt>
     </Card>
   );
 }

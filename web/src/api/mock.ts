@@ -1,6 +1,6 @@
 import { Api, ApiError, MAX_PHOTO_BYTES, User } from '@shared/api';
 import {
-  Account, Baseline, CATEGORIES, Coords, Notice, REOPEN_STATUS, Request, Role, Scheme, TAG_VISUAL, canReopen, isMobile,
+  Account, Baseline, CATEGORIES, Coords, Notice, REOPEN_STATUS, Request, Role, Scheme, TAG_VISUAL, canReopen, defaultPin, isMobile,
   isPin, isStaff, isStaffLoginId, matchesFilter, nextStatuses, normaliseLoginId, updatedAt,
 } from '@shared/data';
 import {
@@ -149,10 +149,18 @@ export function createMockApi(getToken: () => string | null): Api {
     for (const [token, id] of Object.entries(db.sessions)) if (id === accountId) delete db.sessions[token];
   }
 
+  /** An account `me` may manage: never themselves or the super admin; only the super admin manages admins. */
+  function manageable(db: Db, me: Account, id: string): Account {
+    const acc = db.accounts.find((a) => a.id === id);
+    if (!acc) return fail(404, 'not_found');
+    if (acc.id === me.id || acc.role === 'superadmin' || (acc.role === 'admin' && me.role !== 'superadmin')) return fail(403, 'forbidden');
+    return acc;
+  }
+
   const mobileTaken = (db: Db, mobile: string) => db.accounts.some((a) => a.mobile === mobile || normaliseLoginId(a.loginId) === mobile);
 
   return {
-    // The mock is always a demo: sample data, demo logins, any OTP.
+    // The mock is always a demo: sample data and demo logins.
     serverInfo: () => call(() => ({ demoMode: true })),
 
     login: (loginId, pin) =>
@@ -172,26 +180,6 @@ export function createMockApi(getToken: () => string | null): Api {
       });
     },
 
-    sendOtp: (mobile) =>
-      call((db) => {
-        if (!isMobile(mobile)) return fail(400, 'invalid');
-        if (mobileTaken(db, mobile)) return fail(409, 'exists');
-        // Demo: no SMS is sent and any 4-digit OTP is accepted.
-      }),
-
-    register: (details, otp, pin) =>
-      call((db) => {
-        const { name, mobile, ageGroup, ward, occupation, family } = details;
-        if (!name.trim() || !ageGroup || !ward || !occupation || !isMobile(mobile) || !isPin(pin) || !isPin(otp)) return fail(400, 'invalid');
-        if (mobileTaken(db, mobile)) return fail(409, 'exists');
-        const acc: Account = {
-          id: `u-${Date.now()}`, role: 'citizen', name: name.trim(), mobile, loginId: mobile, pin,
-          ageGroup, ward, occupation, family: family.trim(), active: true, createdAt: Date.now(),
-        };
-        db.accounts.push(acc);
-        return startSession(db, acc);
-      }),
-
     me: () => call((db) => toUser(auth(db))),
 
     updateProfile: (patch) =>
@@ -206,6 +194,18 @@ export function createMockApi(getToken: () => string | null): Api {
         if (family !== undefined) acc.family = family.trim();
         return toUser(acc);
       }),
+
+    changePin: (current, pin) => {
+      const token = getToken();
+      return call((db) => {
+        const acc = auth(db);
+        if (!isPin(pin)) return fail(400, 'invalid');
+        if (acc.pin !== current) return fail(401, 'invalid_login');
+        acc.pin = pin;
+        // Other devices are logged out; this one stays in.
+        for (const [t, id] of Object.entries(db.sessions)) if (id === acc.id && t !== token) delete db.sessions[t];
+      });
+    },
 
     listRequests: ({ q, status = 'all', category, department, ward, sort = 'newest' } = {}) =>
       call((db) => {
@@ -403,26 +403,43 @@ export function createMockApi(getToken: () => string | null): Api {
         return toUser(acc);
       }),
 
+    createCitizen: (details) =>
+      call((db) => {
+        auth(db, ['admin', 'superadmin']);
+        const { name, mobile, ageGroup, ward, occupation, family } = details;
+        if (!name.trim() || !ageGroup || !ward || !occupation || !isMobile(mobile)) return fail(400, 'invalid');
+        if (mobileTaken(db, mobile)) return fail(409, 'exists');
+        const acc: Account = {
+          id: `u-${Date.now()}`, role: 'citizen', name: name.trim(), mobile, loginId: mobile, pin: defaultPin(mobile),
+          ageGroup, ward, occupation, family: family.trim(), active: true, createdAt: Date.now(),
+        };
+        db.accounts.push(acc);
+        return toUser(acc);
+      }),
+
     setAccountActive: (id, active) =>
       call((db) => {
         const me = auth(db, ['admin', 'superadmin']);
-        const acc = db.accounts.find((a) => a.id === id);
-        if (!acc) return fail(404, 'not_found');
-        // Nobody can switch themselves off; admins manage citizens; only the super admin manages admins.
-        if (acc.id === me.id || acc.role === 'superadmin' || (acc.role === 'admin' && me.role !== 'superadmin')) return fail(403, 'forbidden');
+        const acc = manageable(db, me, id);
         acc.active = active;
         if (!active) endSessions(db, acc.id);
         return toUser(acc);
       }),
 
+    resetPin: (id) =>
+      call((db) => {
+        const acc = manageable(db, auth(db, ['admin', 'superadmin']), id);
+        acc.pin = defaultPin(acc.mobile);
+        endSessions(db, id);
+      }),
+
     removeAccount: (id) =>
       call((db) => {
-        auth(db, ['superadmin']);
-        const acc = db.accounts.find((a) => a.id === id);
-        if (!acc) return fail(404, 'not_found');
-        if (acc.role !== 'admin') return fail(403, 'forbidden');
+        const acc = manageable(db, auth(db, ['admin', 'superadmin']), id);
         db.accounts = db.accounts.filter((a) => a.id !== id);
         endSessions(db, id);
+        // Deleting a citizen also deletes everything they sent.
+        if (acc.role === 'citizen') db.requests = db.requests.filter((r) => r.citizen.mobile !== acc.mobile);
       }),
 
     resetDemo: () =>

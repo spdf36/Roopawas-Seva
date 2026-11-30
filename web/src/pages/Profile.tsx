@@ -2,6 +2,7 @@ import { AGE_GROUPS, Icon as IconName, L, OCCUPATIONS, WARDS } from '@shared/dat
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLogout, useUpdateProfile } from '../api/hooks';
+import { ChangePin } from '../components/ChangePin';
 import { CitizenFields, CitizenForm, useValidateCitizen } from '../components/CitizenFields';
 import { Icon, PageHead, tint, useErrorText } from '../components/ui';
 import { useT, useUser } from '../store';
@@ -60,7 +61,6 @@ export function Profile() {
     <div className="container narrow page">
       <PageHead icon="account-outline" title={t('मेरी जानकारी', 'My Profile')} />
       <div className="card stack">
-        <div className="ok row" style={{ gap: 6 }}><Icon name="check-decagram" />{t('मोबाइल सत्यापित', 'Mobile verified')}</div>
         {line('account', t('नाम', 'Name'), user.name)}
         {line('cellphone', t('मोबाइल नंबर (लॉगिन)', 'Mobile Number (login)'), `+91 ${user.mobile}`)}
         {line('calendar-account', t('आयु वर्ग', 'Age Group'), nameOf(AGE_GROUPS, user.ageGroup))}
@@ -75,6 +75,11 @@ export function Profile() {
           <button className="btn outline" style={tint('var(--red)')} disabled={logout.isPending} onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/') })}><Icon name="logout" />{t('लॉग आउट', 'Log out')}</button>
         </div>
       </div>
+      <div style={{ marginTop: 16 }}><ChangePin /></div>
+      <p className="small sub center" style={{ marginTop: 16 }}>
+        <Link to="/privacy">{t('गोपनीयता नीति', 'Privacy policy')}</Link>{'  •  '}
+        <Link to="/delete-account">{t('खाता हटवाएँ', 'Delete my account')}</Link>
+      </p>
     </div>
   );
 }

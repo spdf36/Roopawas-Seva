@@ -1,7 +1,6 @@
 import { Icon as IconName, Role, ROLE_NAME } from '@shared/data';
 import { DEMO_LOGINS } from '@shared/seed';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useLogin, useServerInfo } from '../api/hooks';
 import { Logo } from '../components/Art';
 import { Field, Icon, tint, useErrorText } from '../components/ui';
@@ -42,7 +41,7 @@ export function Login() {
           <Icon name={login.isPending ? 'loading' : 'login'} spin={login.isPending} />{t('लॉगिन करें', 'Log in')}
         </button>
         <p className="center small sub">
-          {t('नए नागरिक हैं?', 'New citizen?')} <Link to="/register" style={{ color: 'var(--green)', fontWeight: 700 }}>{t('पंजीकरण करें', 'Register')}</Link>
+          {t('नए नागरिक हैं? खाता बनवाने के लिए ग्राम पंचायत कार्यालय आएँ।', 'New citizen? Visit the Gram Panchayat office to get an account.')}
         </p>
       </form>
       {/* Only a demo server has these accounts. */}

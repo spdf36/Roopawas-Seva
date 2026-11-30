@@ -8,9 +8,9 @@ import { useT } from '../store';
 
 const STEPS: { icon: IconName; title: L; text: L; to: string }[] = [
   {
-    icon: 'account-plus-outline', to: '/register',
-    title: l('1. पंजीकरण करें', '1. Register'),
-    text: l('अपना नाम, मोबाइल नंबर, वार्ड और पेशा भरें, OTP डालें और लॉगिन के लिए 4 अंकों का पिन चुनें।', 'Enter your name, mobile number, ward and occupation, enter the OTP and choose a 4-digit PIN for logging in.'),
+    icon: 'account-plus-outline', to: '/login',
+    title: l('1. खाता बनवाएँ', '1. Get an account'),
+    text: l('ग्राम पंचायत कार्यालय में अपना नाम, मोबाइल नंबर, वार्ड और पेशा बताएँ। फिर अपने मोबाइल नंबर से लॉगिन करें; पहला पिन नंबर के आखिरी 4 अंक है। लॉगिन के बाद “पिन बदलें” से अपना पिन बदल लें।', 'Give your name, mobile number, ward and occupation at the Gram Panchayat office. Then log in with your mobile number; the first PIN is its last 4 digits. After logging in, choose your own PIN under “Change PIN”.'),
   },
   {
     icon: 'bullhorn-outline', to: '/complaint',
@@ -80,8 +80,8 @@ export function About() {
       <div className="stack" style={{ gap: 22 }}>
         <p className="sub" style={{ fontSize: 18 }}>
           {t(
-            'हर नागरिक के लिए योजना की जानकारी, समस्या की शिकायत और समाधान की निगरानी – एक ही जगह। पंचायत की सूचनाएँ और गाँव की प्रगति सबके लिए खुली हैं; शिकायत और आवेदन के लिए एक बार पंजीकरण ज़रूरी है।',
-            'Scheme information, complaints and resolution tracking for every citizen – in one place. Notices and village progress are open to everyone; complaints and applications need a one-time registration.',
+            'हर नागरिक के लिए योजना की जानकारी, समस्या की शिकायत और समाधान की निगरानी – एक ही जगह। पंचायत की सूचनाएँ और गाँव की प्रगति सबके लिए खुली हैं; शिकायत और आवेदन के लिए ग्राम पंचायत कार्यालय से खाता बनवाएँ।',
+            'Scheme information, complaints and resolution tracking for every citizen – in one place. Notices and village progress are open to everyone; for complaints and applications, get an account from the Gram Panchayat office.',
           )}
         </p>
 

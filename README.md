@@ -49,7 +49,10 @@ complaint and managing content and yojnas, and the citizen seeing the update.
 - Each status change records which admin made it, and the citizen sees that in the timeline.
 
 **Citizens**
-- Registration: details → mobile OTP (simulated) → choose a login PIN
+- Accounts are created by the Panchayat staff (no self sign-up, as there is no SMS for an OTP); citizens log
+  in with their mobile number, the first PIN being its last 4 digits, and then choose their own PIN
+- Everyone can change their PIN; staff can reset a forgotten one (back to the last 4 digits) and delete a
+  citizen's account with all their requests and photos (`/privacy` and `/delete-account` explain this publicly)
 - Government schemes grouped by students, farmers, women, senior citizens and job seekers, with
   the citizen's own group shown first; apply in one tap
 - Raise a complaint (category, description, photo, address and optional GPS location) and get a request
@@ -139,8 +142,8 @@ Demo accounts (also listed on the login screen – tap/click one to fill it in):
 | Admin (ग्राम सचिव) | `sachiv` | `2468` |
 | Super admin | `superadmin` | `0000` |
 
-1. Choose **लॉगिन / पंजीकरण करें – Log in / Register**, then **पंजीकरण करें / Register**, fill in the details, enter any 4-digit
-   OTP and pick a PIN. You are logged in as the new citizen.
+1. Log in as `sarpanch`, open **उपयोगकर्ता प्रबंधन / User Management** → **नया नागरिक जोड़ें / Add citizen** and fill in
+   the details. Log out and log in as that citizen: their mobile number, and its last 4 digits as the PIN.
 2. Raise a complaint under **मेरी समस्या**, then follow it under **मेरी आवेदनें**. Log out
    (app: **अन्य** tab; website: header).
 3. Log in as the super admin and open **एडमिन प्रबंधन / Admin management** to create a new admin.
@@ -152,9 +155,7 @@ Demo accounts (also listed on the login screen – tap/click one to fill it in):
 
 ## Current limitations
 
-- **Not deployed yet.** The website, the app and the backend (`server/`, Express + MongoDB Atlas) work
-  together locally. For phones to use the backend it must be reachable from them (same Wi-Fi for now).
-- **No SMS provider yet.** Outside demo mode, registration OTPs are written to the server log.
+- **No self sign-up.** Without an SMS provider for OTPs, the Panchayat staff create citizen accounts.
 - **The offline demo data** (website mock, app without a server) keeps accounts and PINs in plain text on
   the device, for demos only. With the backend, PINs are stored hashed and logins are real.
 - Notifications are simulated.

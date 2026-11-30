@@ -48,12 +48,15 @@ demo mode only). The website uses it when `VITE_API_URL` is set.
 
 - A login returns a random token (sent back as `Authorization: Bearer <token>`); sessions last 30 days.
   Logout, deactivation and removal end sessions at once.
-- Failed logins are limited to 5 per login ID and 30 per address in 15 minutes, OTPs to 3 per number in
-  10 minutes and 10 per address per hour (`429 rate_limited`). The counters live in memory, which is fine
+- Failed logins are limited to 5 per login ID and 30 per address in 15 minutes (`429 rate_limited`). The counters live in memory, which is fine
   for one server process. Behind a proxy, set `TRUST_PROXY` so the limits see visitors' real addresses.
-- **OTP:** in demo mode any 4 digits are accepted. Otherwise the server creates a code (valid 10 minutes,
-  5 tries, stored hashed). **No SMS provider is connected yet:** the code is written to the server log
-  (`src/otp.ts`). Connect a provider there before citizens register for real.
+- **No self sign-up:** there is no SMS provider for an OTP, so citizens cannot register themselves. Staff
+  create citizen accounts (`POST /accounts/citizens`, User Management on the website and in the app). The first
+  PIN is the last 4 digits of the mobile number (`defaultPin` in `shared/data.ts`); users change it with
+  `POST /auth/pin`, which logs out their other devices. Staff reset a forgotten PIN to the same default
+  (`POST /accounts/:id/reset-pin`).
+- **Deleting a citizen** (`DELETE /accounts/:id`, staff) also deletes their requests and photo files: this is
+  how a deletion request is carried out (see the website's `/delete-account` page).
 
 ## Run it
 
@@ -101,7 +104,6 @@ connection is refused.
 | --- | --- |
 | `accounts` | Citizens and staff. Login IDs are unique; one citizen account per mobile number. PINs are stored as bcrypt hashes only. |
 | `sessions` | Login sessions, keyed by a SHA-256 hash of the token (never the token itself); MongoDB deletes them when they expire. |
-| `otps` | Pending registration codes (hashed), one per mobile number; deleted when used or expired. |
 | `requests` | Complaints and scheme applications, keyed by their request number (`RP-2026-00128`). Photos are files in `UPLOADS_DIR`; only the file name is stored. |
 | `counters` | The sequence request numbers are taken from. |
 | `notices`, `schemes`, `baselines` | Content managed by the Panchayat (schemes keyed by their short ID). |
@@ -126,8 +128,8 @@ Every error is JSON `{ "code": "..." }` with a matching HTTP status, using the c
 | `src/routes/` | The endpoints, one file per area (`auth`, `accounts`, `requests`, `content`, `yojnas`, `stats`, `demo`) |
 | `src/photos.ts` | Checking and saving photos, signed photo links, `GET /photos/:id` and public bills (`GET /bills/:file`) |
 | `src/auth.ts` | Sessions: start, end, and `authenticate(req, roles)` for routes |
-| `src/otp.ts` | Registration codes, and where an SMS provider plugs in |
-| `src/rateLimit.ts` | Attempt counters for logins and OTPs |
+| `src/citizens.ts` | Checks for citizen details, shared by adding a citizen and profile edits |
+| `src/rateLimit.ts` | Attempt counters for logins and Reset demo |
 | `src/http.ts` | Reading request bodies safely; `fail(status, code)` |
 | `src/pins.ts` | PIN hashing |
 | `src/sampleData.ts`, `src/scripts/` | Demo seed and the setup script |

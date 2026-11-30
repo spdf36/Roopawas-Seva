@@ -16,7 +16,7 @@ const hashToken = (token: string) => createHash('sha256').update(token).digest('
 /** The token from `Authorization: Bearer <token>`, if any. */
 export const bearerToken = (req: Request) => /^Bearer\s+(\S+)$/i.exec(req.get('authorization') ?? '')?.[1];
 
-/** Starts a session for the account and returns what the login/register endpoints answer with. */
+/** Starts a session for the account and returns what the login endpoint answers with. */
 export async function startSession(account: AccountDoc): Promise<Session> {
   const token = randomBytes(32).toString('base64url');
   await SessionModel.create({
@@ -29,8 +29,9 @@ export async function startSession(account: AccountDoc): Promise<Session> {
 
 export const endSession = (token: string) => SessionModel.deleteOne({ _id: hashToken(token) });
 
-/** Logs an account out everywhere, e.g. when it is deactivated or removed. */
-export const endAllSessions = (accountId: Types.ObjectId) => SessionModel.deleteMany({ accountId });
+/** Logs an account out everywhere, e.g. when it is deactivated or removed; `keepToken` stays logged in. */
+export const endAllSessions = (accountId: Types.ObjectId, keepToken?: string) =>
+  SessionModel.deleteMany({ accountId, ...(keepToken ? { _id: { $ne: hashToken(keepToken) } } : {}) });
 
 /** The logged-in, active account, or undefined (for endpoints that guests may also call). */
 export async function currentUser(req: Request): Promise<AccountDoc | undefined> {

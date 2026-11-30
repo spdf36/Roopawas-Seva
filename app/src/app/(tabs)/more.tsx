@@ -1,7 +1,9 @@
+import { SITE_URL } from '@shared/data';
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { API_URL } from '../../api';
 import { useLogout, useResetDemo, useServerInfo } from '../../api/hooks';
+import { ChangePin } from '../../components/ChangePin';
 import { Btn, Card, ConfirmBtn, Ico, IconName, LangToggle, Screen, Txt } from '../../components/ui';
 import { useT, useUser } from '../../store';
 import { C } from '../../theme';
@@ -15,10 +17,11 @@ export default function More() {
   // Only a demo (the built-in data, or a server in demo mode) can be reset.
   const demo = useServerInfo().data?.demoMode;
 
+  // Links to the website (privacy policy, account deletion) open in the browser.
   const row = (icon: IconName, label: string, href: string, color: string = C.navy) => (
     <Pressable
       key={href}
-      onPress={() => router.navigate(href)}
+      onPress={() => (href.startsWith('https://') ? Linking.openURL(href) : router.navigate(href))}
       accessibilityRole="link"
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, opacity: pressed ? 0.6 : 1 })}
     >
@@ -43,10 +46,8 @@ export default function More() {
       ) : (
         <Card style={{ gap: 10 }}>
           <Txt size={14} color={C.sub}>{t('नागरिक, प्रशासक और सुपर एडमिन – सभी यहीं से लॉगिन करें', 'Citizens, admins and super admins all log in here')}</Txt>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Btn small color={C.navy} icon="login" label={t('लॉगिन करें', 'Log in')} onPress={() => router.push('/login')} style={{ flex: 1 }} />
-            <Btn small outline color={C.green} label={t('पंजीकरण करें', 'Register')} onPress={() => router.push('/register')} style={{ flex: 1 }} />
-          </View>
+          <Btn small color={C.navy} icon="login" label={t('लॉगिन करें', 'Log in')} onPress={() => router.push('/login')} />
+          <Txt size={12} color={C.sub}>{t('नए नागरिक? खाता बनवाने के लिए ग्राम पंचायत कार्यालय आएँ।', 'New citizen? Visit the Gram Panchayat office to get an account.')}</Txt>
         </Card>
       )}
 
@@ -62,8 +63,11 @@ export default function More() {
         {row('home-city', t('गाँव की प्रगति', 'Village Dashboard'), '/dashboard', C.teal)}
         {row('hammer-wrench', t('ग्राम विकास योजनाएँ', 'Village Yojnas'), '/yojnas', C.orange)}
         {row('help-circle-outline', t('सहायता और जानकारी', 'Help & About'), '/about', C.blue)}
+        {row('shield-lock-outline', t('गोपनीयता नीति', 'Privacy policy'), `${SITE_URL}/privacy`, C.sub)}
+        {row('account-remove-outline', t('खाता हटवाएँ', 'Delete my account'), `${SITE_URL}/delete-account`, C.sub)}
       </Card>
 
+      {user ? <ChangePin /> : null}
       {user ? <Btn outline color={C.red} icon="logout" label={t('लॉग आउट', 'Log out')} busy={logout.isPending} onPress={() => logout.mutate()} /> : null}
 
       {demo ? (

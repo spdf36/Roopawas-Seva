@@ -50,7 +50,7 @@ const keys = {
 
 const invalidate = (...queryKeys: string[][]) => Promise.all(queryKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 
-/** Whether the server is a demo (shows demo logins, the any-OTP hint and Reset demo). Fetched once. */
+/** Whether the server is a demo (shows demo logins and Reset demo). Fetched once. */
 export const useServerInfo = () => useQuery({ queryKey: ['info'], queryFn: () => api.serverInfo(), staleTime: Infinity });
 
 // ---------- Auth ----------
@@ -84,16 +84,13 @@ export const useLogout = () => useMutation({
   },
 });
 
-export const useSendOtp = () => useMutation({ mutationFn: (mobile: string) => api.sendOtp(mobile) });
-
-export const useRegister = () => useMutation({
-  mutationFn: ({ details, otp, pin }: { details: CitizenDetails; otp: string; pin: string }) => api.register(details, otp, pin),
-  onSuccess: startSession,
-});
-
 export const useUpdateProfile = () => useMutation({
   mutationFn: (patch: ProfilePatch) => api.updateProfile(patch),
   onSuccess: (user) => useStore.getState().setUser(user),
+});
+
+export const useChangePin = () => useMutation({
+  mutationFn: ({ current, pin }: { current: string; pin: string }) => api.changePin(current, pin),
 });
 
 // ---------- Requests ----------
@@ -243,6 +240,11 @@ export const useCreateAdmin = () => useMutation({
   onSuccess: () => invalidate(keys.accounts('staff')),
 });
 
+export const useCreateCitizen = () => useMutation({
+  mutationFn: (details: CitizenDetails) => api.createCitizen(details),
+  onSuccess: () => invalidate(keys.accounts('citizen')),
+});
+
 export const useSetAccountActive = () => useMutation({
   mutationFn: ({ id, active }: { id: string; active: boolean }) => api.setAccountActive(id, active),
   onSuccess: () => invalidate(keys.accounts('citizen'), keys.accounts('staff')),
@@ -250,8 +252,11 @@ export const useSetAccountActive = () => useMutation({
 
 export const useRemoveAccount = () => useMutation({
   mutationFn: (id: string) => api.removeAccount(id),
-  onSuccess: () => invalidate(keys.accounts('staff')),
+  // A removed citizen's requests are deleted with them.
+  onSuccess: () => invalidate(['accounts'], keys.requests, keys.stats),
 });
+
+export const useResetPin = () => useMutation({ mutationFn: (id: string) => api.resetPin(id) });
 
 // ---------- Demo ----------
 

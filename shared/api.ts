@@ -22,7 +22,7 @@ export type InstalmentInput = Omit<Instalment, 'id'>;
 export type ExpenseInput = Omit<Expense, 'id' | 'bill'> & { bill?: string | null };
 export type AccountFilter = 'citizen' | 'staff';
 
-/** `demoMode`: sample data, demo logins, any-4-digit OTPs and the Reset demo button. */
+/** `demoMode`: sample data, demo logins and the Reset demo button. */
 export type ServerInfo = { demoMode: boolean };
 
 export type RequestSort = 'newest' | 'oldest' | 'updated';
@@ -53,7 +53,7 @@ export type ErrorCode =
   | 'in_use' // cannot delete: other records still refer to it (e.g. a scheme with applications)
   | 'invalid' // the request body failed validation
   | 'too_large' // 413: the upload (e.g. a photo) is too big
-  | 'rate_limited' // 429: too many attempts (logins, OTPs); try again later
+  | 'rate_limited' // 429: too many login attempts; try again later
   | 'server_error' // 500: something unexpected failed on the server
   | 'unavailable' // 501: needs the real server (the website's offline mock does not have this feature)
   | 'network'; // the server could not be reached
@@ -83,14 +83,15 @@ export interface Api {
   login(loginId: string, pin: string): Promise<Session>;
   /** POST /auth/logout – must send the current token at call time; the caller clears its session straight after */
   logout(): Promise<void>;
-  /** POST /auth/otp { mobile } – sends the registration OTP to a mobile number → 409 exists, 429 rate_limited */
-  sendOtp(mobile: string): Promise<void>;
-  /** POST /auth/register { details, otp, pin } – creates a citizen account and logs it in → 400 invalid (bad OTP), 409 exists */
-  register(details: CitizenDetails, otp: string, pin: string): Promise<Session>;
   /** GET /auth/me */
   me(): Promise<User>;
   /** PATCH /auth/me ProfilePatch – citizens only */
   updateProfile(patch: ProfilePatch): Promise<User>;
+  /**
+   * POST /auth/pin { current, pin } – any logged-in user changes their own PIN; other devices are logged out
+   * → 401 invalid_login (wrong current PIN), 429 rate_limited
+   */
+  changePin(current: string, pin: string): Promise<void>;
 
   // ---- Requests (complaints and scheme applications) ----
   /** GET /requests?q=&status=&category=&department=&ward=&sort= – citizens get their own, staff get all */
@@ -172,9 +173,19 @@ export interface Api {
   listAccounts(filter: AccountFilter): Promise<User[]>;
   /** POST /accounts NewAdmin – super admin only → 409 exists */
   createAdmin(a: NewAdmin): Promise<User>;
+  /**
+   * POST /accounts/citizens CitizenDetails – staff only. Citizens cannot sign up themselves (there is no SMS for
+   * an OTP): the Panchayat creates the account; the PIN starts as defaultPin(mobile) and the citizen changes it → 409 exists
+   */
+  createCitizen(details: CitizenDetails): Promise<User>;
   /** PATCH /accounts/:id { active } – admins manage citizens, the super admin also manages admins */
   setAccountActive(id: string, active: boolean): Promise<User>;
-  /** DELETE /accounts/:id – super admin only, admin accounts only */
+  /** POST /accounts/:id/reset-pin – sets the PIN back to defaultPin(mobile) and logs the account out; who may: as setAccountActive */
+  resetPin(id: string): Promise<void>;
+  /**
+   * DELETE /accounts/:id – staff delete a citizen together with their complaints, applications and photos (a
+   * deletion request); the super admin also deletes admin accounts
+   */
   removeAccount(id: string): Promise<void>;
 
   // ---- Demo ----

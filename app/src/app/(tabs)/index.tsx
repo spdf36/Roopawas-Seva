@@ -51,10 +51,8 @@ export default function Home() {
           ) : (
             <Card style={{ backgroundColor: C.blueSoft, borderColor: '#BCD3F5', gap: 8 }}>
               <Txt size={14}>{t('शिकायत और योजना आवेदन के लिए लॉगिन करें। गाँव की जानकारी सबके लिए खुली है।', 'Log in to raise complaints and apply for schemes. Village information is open to everyone.')}</Txt>
-              <Row>
-                <Btn small color={C.navy} icon="login" label={t('लॉगिन करें', 'Log in')} onPress={() => router.push('/login')} style={{ flex: 1 }} />
-                <Btn small outline color={C.green} icon="account-plus-outline" label={t('पंजीकरण करें', 'Register')} onPress={() => router.push('/register')} style={{ flex: 1 }} />
-              </Row>
+              <Btn small color={C.navy} icon="login" label={t('लॉगिन करें', 'Log in')} onPress={() => router.push('/login')} />
+              <Txt size={12} color={C.sub}>{t('खाता नहीं है? खाता बनवाने के लिए ग्राम पंचायत कार्यालय आएँ।', 'No account? Visit the Gram Panchayat office to get an account.')}</Txt>
             </Card>
           )}
 

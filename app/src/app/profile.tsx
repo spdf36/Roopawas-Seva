@@ -59,10 +59,6 @@ export default function Profile() {
   return (
     <Screen back icon="account-outline" title={t('मेरी जानकारी', 'My Profile')}>
       <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-          <Ico name="check-decagram" size={20} color={C.green} />
-          <Txt w="b" size={14} color={C.green}>{t('मोबाइल सत्यापित', 'Mobile verified')}</Txt>
-        </View>
         {line('account', t('नाम', 'Name'), user.name)}
         {line('cellphone', t('मोबाइल नंबर (लॉगिन)', 'Mobile Number (login)'), `+91 ${user.mobile}`)}
         {line('calendar-account', t('आयु वर्ग', 'Age Group'), nameOf(AGE_GROUPS, user.ageGroup))}

@@ -17,7 +17,7 @@ export function useValidateCitizen() {
   };
 }
 
-/** The citizen detail fields shared by registration and profile editing. */
+/** The citizen detail fields shared by adding a citizen (staff) and profile editing. */
 export function CitizenFields({ form, onChange, mobileEditable }: { form: CitizenForm; onChange: (patch: Partial<CitizenForm>) => void; mobileEditable: boolean }) {
   const { t, tl } = useT();
   const opts = (list: { id: string; name: L }[]) => list.map((o) => ({ id: o.id, label: tl(o.name) }));
