@@ -1,0 +1,8 @@
+[
+  { "raw": "home.png", "hi": "गाँव की हर सेवा, एक ही ऐप में", "en": "Every village service in one app", "bg": "#0B3C8C" },
+  { "raw": "complaint.png", "hi": "फोटो और स्थान सहित शिकायत", "en": "Report a problem with a photo and location", "bg": "#C8462B" },
+  { "raw": "status.png", "hi": "हर शिकायत की स्थिति देखें", "en": "Follow your complaint step by step", "bg": "#2E7D32" },
+  { "raw": "schemes.png", "hi": "आपके लिए सरकारी योजनाएँ", "en": "Government schemes for you", "bg": "#D9661A" },
+  { "raw": "yojna.png", "hi": "गाँव के विकास का पूरा हिसाब", "en": "See how village funds are spent", "bg": "#00796B" },
+  { "raw": "admin.png", "hi": "पंचायत के लिए आसान प्रबंधन", "en": "Simple tools for the Panchayat", "bg": "#4B3BAF" }
+]

@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Play Store icon, 512 x 512. The app's logo (web/src/components/Art.tsx, Logo) drawn full-bleed: Play rounds
+     the corners itself, so a circle on white would look like a badge inside a badge. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;width:512px;height:512px;overflow:hidden}</style></head>
+<body>
+<svg width="512" height="512" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9DAFF" /><stop offset="1" stop-color="#EEF8FF" />
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" fill="url(#sky)" />
+  <circle cx="70" cy="24" r="14.5" fill="#FFF4C2" opacity="0.8" />
+  <circle cx="70" cy="24" r="10" fill="#FDB813" />
+  <!-- Scene scaled about the centre so the house and trees sit inside the rounded-square mask. -->
+  <g transform="translate(50 56) scale(1.05) translate(-50 -56)">
+    <path d="M-10 62 Q25 36 50 56 T110 48 V110 H-10Z" fill="#8CCB6E" />
+    <path d="M-10 74 Q30 58 55 72 T110 66 V110 H-10Z" fill="#3E9E45" />
+    <circle cx="20" cy="58" r="9" fill="#2F8F3A" />
+    <rect x="19" y="64" width="2.5" height="10" fill="#7A4F21" />
+    <circle cx="81" cy="60" r="8" fill="#2F8F3A" />
+    <rect x="80" y="66" width="2.5" height="9" fill="#7A4F21" />
+    <rect x="36" y="52" width="28" height="19" fill="#FFF6E5" />
+    <polygon points="31,54 50,37 69,54" fill="#D9412F" />
+    <rect x="47" y="60" width="6" height="11" fill="#8A5A2B" />
+    <rect x="39" y="57" width="5" height="5" fill="#4FA3E0" />
+    <rect x="56" y="57" width="5" height="5" fill="#4FA3E0" />
+    <path d="M-10 84 Q50 72 110 84 V110 H-10Z" fill="#2E7D32" />
+  </g>
+</svg>
+</body></html>

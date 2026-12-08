@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- One Play Store screenshot, 1080 x 1920: a caption on a brand colour, and a real capture of the app running
+     off the bottom edge. Filled from the query string by render.py (img, hi, en, bg). -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700;800&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Mukta', sans-serif; }
+  .wrap { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  .glow { position: absolute; left: -200px; top: -300px; width: 900px; height: 900px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .cap { position: absolute; left: 80px; right: 80px; top: 110px; text-align: center; color: #fff; }
+  .hi { font-size: 76px; font-weight: 800; line-height: 1.15; }
+  .en { margin-top: 14px; font-size: 38px; font-weight: 500; opacity: .9; }
+  .phone { position: absolute; left: 110px; top: 440px; width: 860px; height: 1560px; border-radius: 56px 56px 0 0; overflow: hidden;
+           background: #fff; border: 14px solid #10213F; border-bottom: 0; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  .phone img { display: block; width: 100%; }
+</style></head>
+<body><div class="wrap" id="wrap">
+  <div class="glow"></div>
+  <div class="cap"><div class="hi" id="hi"></div><div class="en" id="en"></div></div>
+  <div class="phone"><img id="img" alt=""></div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById('wrap').style.background = q.get('bg') || '#0B3C8C';
+  document.getElementById('hi').textContent = q.get('hi') || '';
+  document.getElementById('en').textContent = q.get('en') || '';
+  document.getElementById('img').src = q.get('img');
+</script>
+</body></html>

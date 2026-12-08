@@ -21,11 +21,25 @@ export function Ico({ name, size = 20, color = C.text }: { name: IconName; size?
 
 type TxtProps = TextProps & { w?: keyof typeof F; size?: number; color?: string; center?: boolean };
 
-export function Txt({ w = 'r', size = 15, color = C.text, center, style, ...p }: TxtProps) {
+/** A hair space (U+200A): nearly zero wide and never visible. */
+const HAIR_SPACE = '\u200A';
+
+/**
+ * Android can size Devanagari text a pixel or two narrower than it draws it. Text sized to its content (a
+ * button label, a badge) then wraps its last word or letter onto a line that is never shown: "हाँ, समाधान की
+ * पुष्टि करें" appears without "करें", "हल" as "ह". A trailing hair space gives those pixels back; if anything
+ * wraps, it is the invisible space.
+ */
+function withSlack(children: ReactNode): ReactNode {
+  if (typeof children === 'string') return children + HAIR_SPACE;
+  if (Array.isArray(children) && typeof children[children.length - 1] === 'string') return [...children, HAIR_SPACE];
+  return children;
+}
+
+export function Txt({ w = 'r', size = 15, color = C.text, center, style, children, ...p }: TxtProps) {
   return (
     <Text
-      // Android's default break strategy can measure Devanagari narrower than it draws,
-      // wrapping the last word onto a line that is never shown.
+      // Android's default break strategy measures Devanagari even less reliably (see withSlack).
       textBreakStrategy="simple"
       {...p}
       style={[
@@ -33,7 +47,9 @@ export function Txt({ w = 'r', size = 15, color = C.text, center, style, ...p }:
         center && { textAlign: 'center' },
         style,
       ]}
-    />
+    >
+      {withSlack(children)}
+    </Text>
   );
 }
 
@@ -301,7 +317,8 @@ export function Picks<T extends string>({ value, options, onChange }: { value?: 
 
 export function Badge({ label, color, soft }: { label: string; color: string; soft: string }) {
   return (
-    <View style={{ backgroundColor: soft, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' }}>
+    // Never squeezed by a long title beside it, which would hide the end of the label.
+    <View style={{ backgroundColor: soft, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start', flexShrink: 0 }}>
       <Txt w="b" size={12} color={color}>{label}</Txt>
     </View>
   );
