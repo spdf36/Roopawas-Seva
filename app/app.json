@@ -2,6 +2,7 @@
   "expo": {
     "name": "Roopawas Seva",
     "slug": "roopawas-seva",
+    "owner": "gts.ai",
     "scheme": "roopawasseva",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -21,8 +22,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
@@ -58,6 +59,12 @@
     "platforms": [
       "android",
       "ios"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "fa75d5f9-7f81-4dfc-b10c-828f5f6b5b64"
+      }
+    }
   }
 }
