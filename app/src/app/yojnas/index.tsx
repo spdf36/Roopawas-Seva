@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useYojnas } from '../../api/hooks';
 import { YojnaList, YojnaTotals } from '../../components/Yojna';
-import { Loaded, Screen } from '../../components/ui';
+import { Loaded, OfficialSources, Screen } from '../../components/ui';
 import { useT } from '../../store';
 import { C } from '../../theme';
 
@@ -23,6 +23,7 @@ export default function Yojnas() {
           </>
         )}
       </Loaded>
+      <OfficialSources />
     </Screen>
   );
 }

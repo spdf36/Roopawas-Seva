@@ -1,9 +1,13 @@
+import { isOfficialLink } from '@shared/data';
 import { ReactNode } from 'react';
 import { useT } from '../store';
 import { C } from '../theme';
 import { Btn, ConfirmBtn, ErrorText, OkText, Row } from './ui';
 
 // Shared pieces of the staff content screens (notices, schemes, yojnas).
+
+/** The API takes a blank link only when none is required. */
+export const linkOk = (link = '', required: boolean) => (link.trim() ? isOfficialLink(link.trim()) : !required);
 
 /** Edit / delete buttons shown on each managed item, with the error of a failed delete below them. */
 export function ItemActions({ onEdit, onDelete, deleteQuestion, busy, error, children }: {

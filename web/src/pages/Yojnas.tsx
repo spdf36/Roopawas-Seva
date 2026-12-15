@@ -5,7 +5,7 @@ import {
 import { ReactNode, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useYojna, useYojnas } from '../api/hooks';
-import { Badge, Bubble, Chips, Icon, Loaded, PageHead } from '../components/ui';
+import { Badge, Bubble, Chips, Icon, Loaded, OfficialSources, PageHead } from '../components/ui';
 import { useT } from '../store';
 
 // Village Yojnas, public: what each yojna is, where it stands in its approvals, the money received from
@@ -346,6 +346,7 @@ export function Yojnas() {
           </div>
         )}
       </Loaded>
+      <OfficialSources />
     </div>
   );
 }

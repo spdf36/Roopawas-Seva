@@ -44,6 +44,9 @@ function load(): Db {
       for (const r of db.requests) r.citizen.ward ??= db.accounts.find((a) => a.mobile === r.citizen.mobile)?.ward;
       // Notices saved before they were dated take their sample date, or the day the change shipped.
       for (const n of db.notices) n.publishedAt ??= SEED_NOTICES.find((s) => s.id === n.id)?.publishedAt ?? Date.now();
+      // Sample schemes and notices saved before they had official links take the sample's link.
+      for (const s of db.schemes) s.link ??= SEED_SCHEMES.find((x) => x.id === s.id)?.link;
+      for (const n of db.notices) n.link ??= SEED_NOTICES.find((x) => x.id === n.id)?.link;
       return db;
     }
   } catch {

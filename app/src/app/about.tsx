@@ -2,7 +2,7 @@ import { L, OVERDUE_DAYS, REOPEN_DAYS, l } from '@shared/data';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Card, Heading, Ico, IconName, Row, Screen, Txt } from '../components/ui';
+import { Card, Heading, Ico, IconName, OfficialSources, Row, Screen, Txt } from '../components/ui';
 import { useT, useUser } from '../store';
 import { C } from '../theme';
 
@@ -114,6 +114,8 @@ export default function About() {
           {open === i ? <Txt size={14} color={C.sub} style={{ paddingBottom: 8 }}>{tl(f.a)}</Txt> : null}
         </Card>
       ))}
+
+      <OfficialSources />
 
       <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: C.blueSoft, borderColor: '#BCD3F5' }}>
         <Ico name="account-question-outline" size={28} color={C.navy} />

@@ -1,7 +1,7 @@
 import { ApiError, ExpenseInput, FundInput, InstalmentInput, NewNotice, SchemeInput, YojnaInput } from './api';
 import {
   ApprovalLevel, BASELINE_FIELDS, Baseline, DAY, DEPARTMENTS, EXPENSE_CATEGORIES, FUND_SOURCES, L, NOTICE_TAGS, NoticeTag, SCHEME_GROUPS,
-  YOJNA_STATUSES, YojnaStatus,
+  YOJNA_STATUSES, YojnaStatus, isOfficialLink,
 } from './data';
 
 // Checks for the content staff publish (notices, schemes, yojnas, figures), used by both the server and the
@@ -31,16 +31,28 @@ export function cleanText(v: unknown, max: number): L {
   return { hi, en: en || hi };
 }
 
+/** The official page the information comes from; '' when there is none. */
+function cleanLink(v: unknown, required: boolean): string {
+  if (v !== undefined && v !== null && typeof v !== 'string') invalid();
+  const link = trimmed(v);
+  if (link ? !isOfficialLink(link) : required) invalid();
+  return link;
+}
+
 export function cleanNotice(v: unknown): NewNotice {
   const o = record(v);
   if (!NOTICE_TAGS.some((t) => t.id === o.tag)) invalid();
-  return { tag: o.tag as NoticeTag, title: cleanText(o.title, MAX_TITLE), body: cleanText(o.body, MAX_TEXT) };
+  return { tag: o.tag as NoticeTag, title: cleanText(o.title, MAX_TITLE), body: cleanText(o.body, MAX_TEXT), link: cleanLink(o.link, o.tag === 'govt') };
 }
 
 export function cleanScheme(v: unknown): SchemeInput {
   const o = record(v);
   if (!SCHEME_GROUPS.some((g) => g.id === o.groupId) || !isDepartment(o.dept) || typeof o.open !== 'boolean') invalid();
-  return { groupId: o.groupId as string, dept: o.dept as string, open: o.open as boolean, name: cleanText(o.name, MAX_TITLE), desc: cleanText(o.desc, MAX_TEXT) };
+  return {
+    groupId: o.groupId as string, dept: o.dept as string, open: o.open as boolean, name: cleanText(o.name, MAX_TITLE), desc: cleanText(o.desc, MAX_TEXT),
+    // A closed scheme is not public, so one saved before links existed can still be closed.
+    link: cleanLink(o.link, o.open as boolean),
+  };
 }
 
 // ---------- Yojnas ----------

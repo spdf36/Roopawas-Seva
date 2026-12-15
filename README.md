@@ -61,6 +61,8 @@ complaint and managing content and yojnas, and the citizen seeing the update.
   Submitted → Received → Under Review → Forwarded → Action Taken → Resolved, then confirm the resolution,
   or reopen it with a reason within 30 days if the problem is not actually fixed
 - Latest notices from the government and the Panchayat, with their dates
+- Links to the official source (`.gov.in` / `.nic.in`) on schemes and notices, and a list of official websites;
+  open schemes and “Government” notices must have one (Google Play requires source links)
 - Public village dashboard (roads, water, street lights, schemes, total requests, village Yojnas)
 - **Village Yojnas**, open to everyone: each development yojna's status (Proposed, Processing, On hold,
   Active, Completed), which approval level it is waiting on (e.g. Panchayat Samiti → District → State),

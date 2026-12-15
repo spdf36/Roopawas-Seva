@@ -40,7 +40,8 @@ export const CATEGORIES: Category[] = [
 /** Scheme groups are fixed: each matches a citizen occupation and has its own look. */
 export type SchemeGroup = Visual & { id: string; name: L; occupation: string };
 /** Schemes are managed by the Panchayat through the API; a closed scheme takes no new applications. */
-export type Scheme = { id: string; groupId: string; name: L; desc: L; dept: string; open: boolean };
+/** `link`: the scheme's official page (see `isOfficialLink`); required while the scheme is open. */
+export type Scheme = { id: string; groupId: string; name: L; desc: L; dept: string; open: boolean; link?: string };
 
 export const SCHEME_GROUPS: SchemeGroup[] = [
   { id: 'student', name: l('छात्र', 'Students'), occupation: 'student', icon: 'school', color: C.blue, soft: C.blueSoft },
@@ -183,10 +184,27 @@ export const SITE_URL = 'https://roopawas.in';
 /** Where people can write about their data, shown on the privacy and deletion pages. Empty = not shown. */
 export const CONTACT_EMAIL = '';
 
+// ---------- Official sources ----------
+// Google Play requires apps with government information to link to where it officially comes from.
+
+/** Official websites shown wherever the website and app give government information. */
+export const OFFICIAL_SOURCES: { name: L; url: string }[] = [
+  { name: l('myScheme – केंद्र और राज्य की सरकारी योजनाएँ', 'myScheme – central and state government schemes'), url: 'https://www.myscheme.gov.in' },
+  { name: l('जन सूचना पोर्टल – राजस्थान सरकार', 'Jan Soochna Portal – Government of Rajasthan'), url: 'https://jansoochna.rajasthan.gov.in' },
+  { name: l('ई-ग्राम स्वराज – पंचायत के कार्य और खर्च', 'eGramSwaraj – Panchayat works and spending'), url: 'https://egramswaraj.gov.in' },
+  { name: l('राजस्थान संपर्क (181) – राज्य का शिकायत पोर्टल', 'Rajasthan Sampark (181) – the state complaint portal'), url: 'https://sampark.rajasthan.gov.in' },
+];
+
+/** Whether a link is a web address on a government domain (.gov.in or .nic.in). */
+export const isOfficialLink = (link: string) => link.length <= 500 && /^https?:\/\/([a-z0-9-]+\.)+(gov|nic)\.in([/?#]\S*)?$/i.test(link);
+
+/** The website's name in a link, e.g. "pmfby.gov.in". */
+export const linkHost = (link: string) => link.replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0];
+
 // ---------- Notices ----------
 export type NoticeTag = 'govt' | 'panchayat' | 'health';
-/** `updatedAt` is set when a published notice is edited. */
-export type Notice = Visual & { id: string; tag: NoticeTag; title: L; body: L; source: L; publishedAt: number; updatedAt?: number };
+/** `updatedAt` is set when a published notice is edited. `link`: the official page it comes from; required for `govt` notices. */
+export type Notice = Visual & { id: string; tag: NoticeTag; title: L; body: L; source: L; link?: string; publishedAt: number; updatedAt?: number };
 
 export const NOTICE_TAGS: { id: NoticeTag; name: L }[] = [
   { id: 'govt', name: l('सरकारी', 'Government') },

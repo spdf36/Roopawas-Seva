@@ -1,5 +1,6 @@
 import {
-  DEPARTMENTS, FLOW, FLOW_HINT, Icon as IconName, L, Request, STATUS, Visual, fmtDate, mapLink, requestVisual, statusLabel,
+  DEPARTMENTS, FLOW, FLOW_HINT, Icon as IconName, L, OFFICIAL_SOURCES, Request, STATUS, Visual, fmtDate, isOfficialLink, linkHost, mapLink,
+  requestVisual, statusLabel,
 } from '@shared/data';
 import { UseQueryResult } from '@tanstack/react-query';
 import { CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
@@ -118,6 +119,46 @@ export function Field({ label, required, icon, ...p }: Common & InputHTMLAttribu
 
 export function TextArea({ label, required, icon, ...p }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <div className="field"><FieldLabel label={label} required={required} icon={icon} /><textarea {...p} /></div>;
+}
+
+/** The official page a scheme or notice comes from; the hint turns red for anything but a government website. */
+export function LinkField({ value = '', onChange, required }: { value?: string; onChange: (v: string) => void; required?: boolean }) {
+  const { t } = useT();
+  const wrong = !!value.trim() && !isOfficialLink(value.trim());
+  return (
+    <div>
+      <Field label={t('आधिकारिक वेबसाइट लिंक', 'Official website link')} required={required} type="url" value={value} placeholder="https://www.myscheme.gov.in/…" onChange={(e) => onChange(e.target.value)} />
+      <div className={wrong ? 'error' : 'tiny sub'} style={{ marginTop: 4 }}>{t('केवल सरकारी वेबसाइट (.gov.in या .nic.in) का पूरा पता, https:// सहित', 'Full address of a government website (.gov.in or .nic.in), including https://')}</div>
+    </div>
+  );
+}
+
+/** "Official source: pmfby.gov.in", opening the official page. */
+export function SourceLink({ link }: { link?: string }) {
+  const { t } = useT();
+  if (!link) return null;
+  return (
+    <a href={link} target="_blank" rel="noopener noreferrer" className="small" style={{ color: 'var(--blue)', textDecoration: 'underline' }}>
+      {t('आधिकारिक स्रोत', 'Official source')}: {linkHost(link)} <Icon name="open-in-new" size={14} />
+    </a>
+  );
+}
+
+/** The official websites government information can be checked on (Google Play requires these links). */
+export function OfficialSources() {
+  const { t, tl } = useT();
+  return (
+    <section className="card stack" style={{ gap: 8, marginTop: 22 }}>
+      <h3>{t('आधिकारिक स्रोत', 'Official sources')}</h3>
+      <p className="small sub">{t('सरकारी योजनाओं और सूचनाओं की पुष्टि इन सरकारी वेबसाइटों पर करें:', 'Check government schemes and information on these official websites:')}</p>
+      {OFFICIAL_SOURCES.map((s) => (
+        <div key={s.url}>
+          <div className="small">{tl(s.name)}</div>
+          <a href={s.url} target="_blank" rel="noopener noreferrer" className="small" style={{ color: 'var(--blue)', textDecoration: 'underline' }}>{s.url}</a>
+        </div>
+      ))}
+    </section>
+  );
 }
 
 /** One piece of bilingual text: Hindi is required, English optional (the server falls back to Hindi). */

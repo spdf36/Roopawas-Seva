@@ -2,7 +2,7 @@ import { NOTICE_TAGS, NoticeTag, fmtDate } from '@shared/data';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useNotices } from '../api/hooks';
-import { Card, Chips, Empty, Ico, Loaded, Screen, Txt } from '../components/ui';
+import { Card, Chips, Empty, Ico, Loaded, OfficialSources, Screen, SourceLink, Txt } from '../components/ui';
 import { useT } from '../store';
 import { C } from '../theme';
 
@@ -25,12 +25,14 @@ export default function Updates() {
               <View style={{ flex: 1 }}>
                 <Txt w="b" size={16}>{tl(n.title)}</Txt>
                 <Txt size={14} color={C.sub}>{tl(n.body)}</Txt>
+                <SourceLink link={n.link} />
                 <Txt size={12} color={C.faint}>({tl(n.source)})  •  {fmtDate(n.publishedAt)}{n.updatedAt ? `  •  ${t('अपडेट', 'updated')} ${fmtDate(n.updatedAt)}` : ''}</Txt>
               </View>
             </Card>
           ));
         }}
       </Loaded>
+      <OfficialSources />
     </Screen>
   );
 }

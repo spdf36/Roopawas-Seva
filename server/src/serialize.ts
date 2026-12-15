@@ -54,17 +54,19 @@ export const toNotice = (n: NoticeDoc): Notice => compact({
   title: { hi: n.title.hi, en: n.title.en },
   body: { hi: n.body.hi, en: n.body.en },
   source: { hi: n.source.hi, en: n.source.en },
+  link: n.link || undefined,
   publishedAt: n.publishedAt.getTime(),
   updatedAt: n.updatedAt?.getTime(),
 });
 
-export const toScheme = (s: SchemeDoc): Scheme => ({
+export const toScheme = (s: SchemeDoc): Scheme => compact({
   id: s._id,
   groupId: s.groupId,
   name: { hi: s.name.hi, en: s.name.en },
   desc: { hi: s.desc.hi, en: s.desc.en },
   dept: s.dept,
   open: s.open,
+  link: s.link || undefined,
 });
 
 export const toYojna = (y: YojnaDoc): Yojna => ({

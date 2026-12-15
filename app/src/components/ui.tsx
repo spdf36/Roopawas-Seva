@@ -1,10 +1,10 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { L, Request, STATUS, Visual, fmtDate, requestVisual, statusLabel } from '@shared/data';
+import { L, OFFICIAL_SOURCES, Request, STATUS, Visual, fmtDate, isOfficialLink, linkHost, requestVisual, statusLabel } from '@shared/data';
 import { UseQueryResult } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { ReactNode, useState } from 'react';
 import {
-  ActivityIndicator, ColorValue, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps,
+  ActivityIndicator, ColorValue, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps,
   TextProps, View, ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -215,6 +215,49 @@ export function Field({ label, required, icon, style, ...p }: FieldProps) {
         style={[s.input, p.multiline && { minHeight: 96, textAlignVertical: 'top' }, style]}
       />
     </View>
+  );
+}
+
+/** The official page a scheme or notice comes from; the hint turns red for anything but a government website. */
+export function LinkField({ value = '', onChange, required }: { value?: string; onChange: (v: string) => void; required?: boolean }) {
+  const { t } = useT();
+  const wrong = !!value.trim() && !isOfficialLink(value.trim());
+  return (
+    <View style={{ gap: 4 }}>
+      <Field
+        label={t('आधिकारिक वेबसाइट लिंक', 'Official website link')} required={required} value={value} onChangeText={onChange}
+        placeholder="https://www.myscheme.gov.in/…" keyboardType="url" autoCapitalize="none" autoCorrect={false}
+      />
+      <Txt size={12} color={wrong ? C.red : C.sub}>{t('केवल सरकारी वेबसाइट (.gov.in या .nic.in) का पूरा पता, https:// सहित', 'Full address of a government website (.gov.in or .nic.in), including https://')}</Txt>
+    </View>
+  );
+}
+
+/** "Official source: pmfby.gov.in", opening the official page in the browser. */
+export function SourceLink({ link }: { link?: string }) {
+  const { t } = useT();
+  if (!link) return null;
+  return (
+    <Pressable onPress={() => Linking.openURL(link)} accessibilityRole="link" hitSlop={6}>
+      <Txt size={13} color={C.blue} style={{ textDecorationLine: 'underline' }}>{t('आधिकारिक स्रोत', 'Official source')}: {linkHost(link)}</Txt>
+    </Pressable>
+  );
+}
+
+/** The official websites government information can be checked on (Google Play requires these links). */
+export function OfficialSources() {
+  const { t, tl } = useT();
+  return (
+    <Card style={{ gap: 10 }}>
+      <Txt w="b" size={16} color={C.navy}>{t('आधिकारिक स्रोत', 'Official sources')}</Txt>
+      <Txt size={13} color={C.sub}>{t('सरकारी योजनाओं और सूचनाओं की पुष्टि इन सरकारी वेबसाइटों पर करें:', 'Check government schemes and information on these official websites:')}</Txt>
+      {OFFICIAL_SOURCES.map((s) => (
+        <Pressable key={s.url} onPress={() => Linking.openURL(s.url)} accessibilityRole="link">
+          <Txt size={14}>{tl(s.name)}</Txt>
+          <Txt size={13} color={C.blue} style={{ textDecorationLine: 'underline' }}>{s.url}</Txt>
+        </Pressable>
+      ))}
+    </Card>
   );
 }
 

@@ -1,16 +1,19 @@
-import { BASELINE_FIELDS, Baseline, DEPARTMENTS, NOTICE_TAGS, NoticeTag, SCHEME_GROUPS, Scheme, fmtDate } from '@shared/data';
+import { BASELINE_FIELDS, Baseline, DEPARTMENTS, NOTICE_TAGS, NoticeTag, SCHEME_GROUPS, Scheme, fmtDate, isOfficialLink } from '@shared/data';
 import { ReactNode, useState } from 'react';
 import { ApiError, NewNotice, SchemeInput } from '../api';
 import {
   useBaseline, useDeleteNotice, useDeleteScheme, useNotices, useSaveNotice, useSaveScheme, useSchemes, useUpdateBaseline,
 } from '../api/hooks';
-import { Badge, BiField, Bubble, Field, Icon, Loaded, PageHead, Select, tint, useErrorText } from '../components/ui';
+import { Badge, BiField, Bubble, Field, Icon, LinkField, Loaded, PageHead, Select, SourceLink, tint, useErrorText } from '../components/ui';
 import { useT } from '../store';
 
 // Staff pages for the content citizens see: notices, schemes and the
 // dashboard's recorded figures. Each list item can be edited in the form at the top of its page.
 
 const blank = { hi: '', en: '' };
+
+/** The API takes a blank link only when none is required. */
+const linkOk = (link = '', required: boolean) => (link.trim() ? isOfficialLink(link.trim()) : !required);
 
 /** Edit / delete buttons shown on each managed item, with the error of a failed delete right below them. */
 function ItemActions({ onEdit, onDelete, busy, error, children }: {
@@ -50,7 +53,7 @@ function FormFooter({ editing, saving, disabled, color, saveLabel, error, done, 
 
 // ---------- Notices ----------
 
-const EMPTY_NOTICE: NewNotice = { tag: 'panchayat', title: blank, body: blank };
+const EMPTY_NOTICE: NewNotice = { tag: 'panchayat', title: blank, body: blank, link: '' };
 
 export function AdminNotices() {
   const { t, tl } = useT();
@@ -80,8 +83,9 @@ export function AdminNotices() {
           <Select label={t('श्रेणी', 'Category')} required value={form.tag} options={NOTICE_TAGS.map((x) => ({ id: x.id, label: tl(x.name) }))} onChange={(v) => change({ tag: v as NoticeTag })} />
           <BiField label={t('शीर्षक', 'Title')} required value={form.title} onChange={(title) => change({ title })} placeholder={{ hi: 'जैसे: ग्राम सभा बैठक', en: 'e.g. Gram Sabha meeting' }} />
           <BiField label={t('विवरण', 'Details')} required multiline value={form.body} onChange={(body) => change({ body })} placeholder={{ hi: 'तारीख, समय और स्थान लिखें', en: 'Add the date, time and place' }} />
+          <LinkField required={form.tag === 'govt'} value={form.link} onChange={(link) => change({ link })} />
           <FormFooter
-            editing={!!editId} saving={save.isPending} disabled={!form.title.hi.trim() || !form.body.hi.trim()} color="var(--purple)"
+            editing={!!editId} saving={save.isPending} disabled={!form.title.hi.trim() || !form.body.hi.trim() || !linkOk(form.link, form.tag === 'govt')} color="var(--purple)"
             saveLabel={t('सूचना जारी करें', 'Publish notice')} error={save.isError ? errorText(save.error) : undefined} done={done} onCancel={reset}
           />
         </form>
@@ -94,10 +98,11 @@ export function AdminNotices() {
                   <div className="card" key={n.id} style={{ padding: 12, outline: n.id === editId ? '2px solid var(--purple)' : undefined }}>
                     <div className="row"><b className="grow">{tl(n.title)}</b><Badge label={tl(NOTICE_TAGS.find((x) => x.id === n.tag)!.name)} color={n.color} soft={n.soft} /></div>
                     <div className="small sub">{tl(n.body)}</div>
+                    <SourceLink link={n.link} />
                     <div className="tiny" style={{ color: 'var(--faint)' }}>{t('जारी', 'Published')} {fmtDate(n.publishedAt)}{n.updatedAt ? `  •  ${t('अपडेट', 'updated')} ${fmtDate(n.updatedAt)}` : ''}</div>
                     <ItemActions
                       busy={remove.isPending} error={remove.isError && remove.variables === n.id ? errorText(remove.error) : undefined}
-                      onEdit={() => { setEditId(n.id); setForm({ tag: n.tag, title: n.title, body: n.body }); setDone(''); save.reset(); window.scrollTo(0, 0); }}
+                      onEdit={() => { setEditId(n.id); setForm({ tag: n.tag, title: n.title, body: n.body, link: n.link ?? '' }); setDone(''); save.reset(); window.scrollTo(0, 0); }}
                       onDelete={() => {
                         if (!window.confirm(t(`“${tl(n.title)}” सूचना हटाएँ?`, `Remove the notice “${tl(n.title)}”?`))) return;
                         remove.mutate(n.id, { onSuccess: () => { if (n.id === editId) reset(); } });
@@ -116,7 +121,7 @@ export function AdminNotices() {
 
 // ---------- Schemes ----------
 
-const EMPTY_SCHEME: SchemeInput = { groupId: 'student', dept: 'education', name: blank, desc: blank, open: true };
+const EMPTY_SCHEME: SchemeInput = { groupId: 'student', dept: 'education', name: blank, desc: blank, open: true, link: '' };
 
 export function AdminSchemes() {
   const { t, tl } = useT();
@@ -136,7 +141,17 @@ export function AdminSchemes() {
       reset();
     },
   });
-  const toggleOpen = ({ id, ...s }: Scheme) => save.mutate({ id, scheme: { ...s, open: !s.open } }, { onSuccess: () => { if (id === editId) reset(); } });
+  const edit = (s: Scheme, open = s.open) => {
+    setEditId(s.id);
+    setForm({ groupId: s.groupId, dept: s.dept, name: s.name, desc: s.desc, open, link: s.link ?? '' });
+    setDone(''); save.reset(); window.scrollTo(0, 0);
+  };
+  const toggleOpen = (s: Scheme) => {
+    // Opening needs an official link, so a scheme without one goes to the form to get it.
+    if (!s.open && !s.link) return edit(s, true);
+    const { id, ...scheme } = s;
+    save.mutate({ id, scheme: { ...scheme, open: !s.open } }, { onSuccess: () => { if (id === editId) reset(); } });
+  };
   const removeError = remove.error instanceof ApiError && remove.error.code === 'in_use'
     ? t('इस योजना के लिए नागरिकों ने आवेदन किया है, इसलिए इसे हटाया नहीं जा सकता। इसके बजाय इसे बंद करें।', 'Citizens have applied for this scheme, so it cannot be deleted. Close it instead.')
     : remove.isError ? errorText(remove.error) : undefined;
@@ -153,12 +168,13 @@ export function AdminSchemes() {
           </div>
           <BiField label={t('योजना का नाम', 'Scheme name')} required value={form.name} onChange={(name) => change({ name })} />
           <BiField label={t('विवरण', 'Description')} required multiline value={form.desc} onChange={(desc) => change({ desc })} />
+          <LinkField required={form.open} value={form.link} onChange={(link) => change({ link })} />
           <label className="row small" style={{ gap: 8 }}>
             <input type="checkbox" checked={form.open} onChange={(e) => change({ open: e.target.checked })} />
             {t('आवेदन के लिए खुली', 'Open for applications')}
           </label>
           <FormFooter
-            editing={!!editId} saving={save.isPending} disabled={!form.name.hi.trim() || !form.desc.hi.trim()} color="var(--orange)"
+            editing={!!editId} saving={save.isPending} disabled={!form.name.hi.trim() || !form.desc.hi.trim() || !linkOk(form.link, form.open)} color="var(--orange)"
             saveLabel={t('योजना जोड़ें', 'Add scheme')} error={save.isError ? errorText(save.error) : undefined} done={done} onCancel={reset}
           />
         </form>
@@ -178,9 +194,10 @@ export function AdminSchemes() {
                       </div>
                       <div className="small sub">{tl(s.desc)}</div>
                       <div className="tiny" style={{ color: g.color, fontWeight: 600 }}>{tl(DEPARTMENTS[s.dept])}</div>
+                      <SourceLink link={s.link} />
                       <ItemActions
                         busy={remove.isPending} error={remove.variables === s.id ? removeError : undefined}
-                        onEdit={() => { setEditId(s.id); setForm({ groupId: s.groupId, dept: s.dept, name: s.name, desc: s.desc, open: s.open }); setDone(''); save.reset(); window.scrollTo(0, 0); }}
+                        onEdit={() => edit(s)}
                         onDelete={() => {
                           if (!window.confirm(t(`“${tl(s.name)}” योजना हटाएँ?`, `Remove the scheme “${tl(s.name)}”?`))) return;
                           remove.mutate(s.id, { onSuccess: () => { if (s.id === editId) reset(); } });

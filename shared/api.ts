@@ -11,7 +11,7 @@ export type NewAdmin = Pick<Account, 'name' | 'loginId' | 'pin' | 'mobile'> & { 
 export type NewComplaint = { categoryId: string; description: string; location: string; coords?: Coords; photo?: string };
 export type StatusUpdate = { status: Status; note?: string; department?: string };
 /** Text in both languages; a blank English text falls back to the Hindi one on the server. */
-export type NewNotice = { tag: NoticeTag; title: L; body: L };
+export type NewNotice = { tag: NoticeTag; title: L; body: L; link?: string };
 export type SchemeInput = Omit<Scheme, 'id'>;
 /** A yojna's own details; its money is recorded through the fund and expense endpoints. */
 export type YojnaInput = Pick<Yojna, 'name' | 'desc' | 'dept' | 'status' | 'statusNote' | 'progress'> & { levels: ApprovalLevel[] };
@@ -115,7 +115,7 @@ export interface Api {
   // ---- Notices ----
   /** GET /notices – public, newest first */
   listNotices(): Promise<Notice[]>;
-  /** POST /notices – staff only */
+  /** POST /notices – staff only; a `govt` notice needs an official `link` (400 invalid) */
   createNotice(n: NewNotice): Promise<Notice>;
   /** PUT /notices/:id – staff only */
   updateNotice(id: string, n: NewNotice): Promise<Notice>;
@@ -125,7 +125,7 @@ export interface Api {
   // ---- Schemes ----
   /** GET /schemes – public: open schemes only; staff also get closed ones */
   listSchemes(): Promise<Scheme[]>;
-  /** POST /schemes – staff only */
+  /** POST /schemes – staff only; an open scheme needs an official `link` (400 invalid) */
   createScheme(s: SchemeInput): Promise<Scheme>;
   /** PUT /schemes/:id – staff only */
   updateScheme(id: string, s: SchemeInput): Promise<Scheme>;

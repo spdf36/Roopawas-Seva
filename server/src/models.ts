@@ -145,6 +145,7 @@ export interface NoticeDoc {
   title: LText;
   body: LText;
   source: LText;
+  link?: string;
   publishedAt: Date;
   updatedAt?: Date;
 }
@@ -157,6 +158,7 @@ const noticeSchema = new Schema<NoticeDoc>({
   title: { type: lText, required: true },
   body: { type: lText, required: true },
   source: { type: lText, required: true },
+  link: String,
   publishedAt: { type: Date, required: true, default: Date.now, index: -1 },
   updatedAt: Date,
 });
@@ -172,6 +174,7 @@ export interface SchemeDoc {
   desc: LText;
   dept: string;
   open: boolean;
+  link?: string;
   createdAt: Date;
 }
 
@@ -182,6 +185,7 @@ const schemeSchema = new Schema<SchemeDoc>({
   desc: { type: lText, required: true },
   dept: { type: String, required: true },
   open: { type: Boolean, required: true, default: true },
+  link: String,
   createdAt: { type: Date, required: true, default: Date.now },
 });
 

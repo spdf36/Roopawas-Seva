@@ -48,6 +48,9 @@ export async function loadMockDb() {
     const raw = await AsyncStorage.getItem(DB_KEY);
     // Collections added since the data was saved start from the sample data.
     memory = raw ? { ...seed(), ...(JSON.parse(raw) as Partial<Db>) } : seed();
+    // Sample schemes and notices saved before they had official links take the sample's link.
+    for (const s of memory.schemes) s.link ??= SEED_SCHEMES.find((x) => x.id === s.id)?.link;
+    for (const n of memory.notices) n.link ??= SEED_NOTICES.find((x) => x.id === n.id)?.link;
   } catch {
     // Unreadable storage falls back to the sample data.
     memory = seed();

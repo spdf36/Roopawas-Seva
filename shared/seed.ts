@@ -9,22 +9,22 @@ import {
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day, 10, 30).getTime();
 
 // ---------- Schemes ----------
-const scheme = (groupId: string, id: string, dept: string, name: L, desc: L): Scheme => ({ id, groupId, dept, name, desc, open: true });
+const scheme = (groupId: string, id: string, dept: string, link: string, name: L, desc: L): Scheme => ({ id, groupId, dept, link, name, desc, open: true });
 
 export const SEED_SCHEMES: Scheme[] = [
-  scheme('student', 'scholarship', 'education', l('छात्रवृत्ति योजना', 'Scholarship Scheme'), l('कक्षा 9 से स्नातक तक के विद्यार्थियों के लिए वार्षिक छात्रवृत्ति।', 'Annual scholarship for students from class 9 to graduation.')),
-  scheme('student', 'coaching', 'education', l('कोचिंग / प्रतियोगी परीक्षाएं', 'Coaching / Competitive Exams'), l('प्रतियोगी परीक्षाओं की तैयारी के लिए निःशुल्क कोचिंग सहायता।', 'Free coaching support for competitive exam preparation.')),
-  scheme('student', 'digital', 'education', l('डिजिटल शिक्षा', 'Digital Education'), l('टैबलेट, इंटरनेट और ऑनलाइन कक्षाओं की सुविधा।', 'Tablets, internet access and online classes.')),
-  scheme('farmer', 'agri-subsidy', 'agri', l('कृषि अनुदान', 'Agriculture Subsidy'), l('बीज, खाद और कृषि यंत्रों पर अनुदान।', 'Subsidy on seeds, fertiliser and farm equipment.')),
-  scheme('farmer', 'irrigation', 'agri', l('सिंचाई / जल संरक्षण', 'Irrigation / Water Conservation'), l('ड्रिप सिंचाई, फार्म पॉन्ड और जल संरक्षण कार्यों के लिए सहायता।', 'Support for drip irrigation, farm ponds and water conservation.')),
-  scheme('farmer', 'crop-insurance', 'agri', l('फसल बीमा', 'Crop Insurance'), l('प्राकृतिक आपदा से फसल नुकसान पर बीमा सुरक्षा।', 'Insurance cover for crop loss due to natural calamities.')),
-  scheme('women', 'shg', 'panchayat', l('स्वयं सहायता समूह', 'Self Help Groups'), l('समूह बनाकर बचत और कम ब्याज पर ऋण की सुविधा।', 'Group savings and low-interest loans.')),
-  scheme('women', 'enterprise', 'skill', l('उद्यमिता / ट्रेनिंग', 'Entrepreneurship / Training'), l('सिलाई, डेयरी और लघु उद्योग के लिए प्रशिक्षण।', 'Training for tailoring, dairy and small enterprises.')),
-  scheme('women', 'nutrition', 'health', l('पोषण व स्वास्थ्य', 'Nutrition & Health'), l('गर्भवती महिलाओं और बच्चों के लिए पोषण सहायता।', 'Nutrition support for expecting mothers and children.')),
-  scheme('senior', 'pension', 'social', l('पेंशन योजना', 'Pension Scheme'), l('60 वर्ष से अधिक आयु के नागरिकों के लिए मासिक पेंशन।', 'Monthly pension for citizens above 60 years.')),
-  scheme('senior', 'senior-health', 'health', l('स्वास्थ्य सुविधा', 'Health Care'), l('निःशुल्क जांच, दवा और स्वास्थ्य शिविर।', 'Free check-ups, medicines and health camps.')),
-  scheme('jobseeker', 'skill-dev', 'skill', l('कौशल विकास', 'Skill Development'), l('निःशुल्क कौशल प्रशिक्षण और प्रमाण पत्र।', 'Free skill training with certification.')),
-  scheme('jobseeker', 'job-info', 'skill', l('रोजगार सूचना', 'Employment Information'), l('नई भर्तियों और रोजगार मेलों की जानकारी।', 'Updates on new vacancies and job fairs.')),
+  scheme('student', 'scholarship', 'education', 'https://scholarships.gov.in', l('छात्रवृत्ति योजना', 'Scholarship Scheme'), l('कक्षा 9 से स्नातक तक के विद्यार्थियों के लिए वार्षिक छात्रवृत्ति।', 'Annual scholarship for students from class 9 to graduation.')),
+  scheme('student', 'coaching', 'education', 'https://sje.rajasthan.gov.in', l('कोचिंग / प्रतियोगी परीक्षाएं', 'Coaching / Competitive Exams'), l('प्रतियोगी परीक्षाओं की तैयारी के लिए निःशुल्क कोचिंग सहायता।', 'Free coaching support for competitive exam preparation.')),
+  scheme('student', 'digital', 'education', 'https://education.rajasthan.gov.in', l('डिजिटल शिक्षा', 'Digital Education'), l('टैबलेट, इंटरनेट और ऑनलाइन कक्षाओं की सुविधा।', 'Tablets, internet access and online classes.')),
+  scheme('farmer', 'agri-subsidy', 'agri', 'https://rajkisan.rajasthan.gov.in', l('कृषि अनुदान', 'Agriculture Subsidy'), l('बीज, खाद और कृषि यंत्रों पर अनुदान।', 'Subsidy on seeds, fertiliser and farm equipment.')),
+  scheme('farmer', 'irrigation', 'agri', 'https://rajkisan.rajasthan.gov.in', l('सिंचाई / जल संरक्षण', 'Irrigation / Water Conservation'), l('ड्रिप सिंचाई, फार्म पॉन्ड और जल संरक्षण कार्यों के लिए सहायता।', 'Support for drip irrigation, farm ponds and water conservation.')),
+  scheme('farmer', 'crop-insurance', 'agri', 'https://pmfby.gov.in', l('फसल बीमा', 'Crop Insurance'), l('प्राकृतिक आपदा से फसल नुकसान पर बीमा सुरक्षा।', 'Insurance cover for crop loss due to natural calamities.')),
+  scheme('women', 'shg', 'panchayat', 'https://www.lakhpatididi.gov.in', l('स्वयं सहायता समूह', 'Self Help Groups'), l('समूह बनाकर बचत और कम ब्याज पर ऋण की सुविधा।', 'Group savings and low-interest loans.')),
+  scheme('women', 'enterprise', 'skill', 'https://www.skillindiadigital.gov.in', l('उद्यमिता / ट्रेनिंग', 'Entrepreneurship / Training'), l('सिलाई, डेयरी और लघु उद्योग के लिए प्रशिक्षण।', 'Training for tailoring, dairy and small enterprises.')),
+  scheme('women', 'nutrition', 'health', 'https://wcd.gov.in', l('पोषण व स्वास्थ्य', 'Nutrition & Health'), l('गर्भवती महिलाओं और बच्चों के लिए पोषण सहायता।', 'Nutrition support for expecting mothers and children.')),
+  scheme('senior', 'pension', 'social', 'https://ssp.rajasthan.gov.in', l('पेंशन योजना', 'Pension Scheme'), l('60 वर्ष से अधिक आयु के नागरिकों के लिए मासिक पेंशन।', 'Monthly pension for citizens above 60 years.')),
+  scheme('senior', 'senior-health', 'health', 'https://rajswasthya.rajasthan.gov.in', l('स्वास्थ्य सुविधा', 'Health Care'), l('निःशुल्क जांच, दवा और स्वास्थ्य शिविर।', 'Free check-ups, medicines and health camps.')),
+  scheme('jobseeker', 'skill-dev', 'skill', 'https://www.skillindiadigital.gov.in', l('कौशल विकास', 'Skill Development'), l('निःशुल्क कौशल प्रशिक्षण और प्रमाण पत्र।', 'Free skill training with certification.')),
+  scheme('jobseeker', 'job-info', 'skill', 'https://www.ncs.gov.in', l('रोजगार सूचना', 'Employment Information'), l('नई भर्तियों और रोजगार मेलों की जानकारी।', 'Updates on new vacancies and job fairs.')),
 ];
 
 // ---------- Requests ----------
@@ -59,9 +59,9 @@ export const FIRST_NEW_SEQ = 128;
 
 // ---------- Notices ----------
 export const SEED_NOTICES: Notice[] = [
-  { id: 'n1', publishedAt: d(2026, 9, 1), tag: 'govt', icon: 'human-handsup', color: C.blue, soft: C.blueSoft, title: l('मुख्यमंत्री युवा संबल योजना', 'Mukhyamantri Yuva Sambal Yojana'), body: l('आवेदन की अंतिम तिथि – 30 सितंबर 2026', 'Last date to apply – 30 September 2026'), source: l('राजस्थान सरकार', 'Government of Rajasthan') },
-  { id: 'n2', publishedAt: d(2026, 9, 3), tag: 'govt', icon: 'sprout', color: C.green, soft: C.greenSoft, title: l('कृषि विभाग की नई योजना', 'New Scheme from Agriculture Dept'), body: l('किसानों के लिए अनुदान की जानकारी', 'Subsidy information for farmers'), source: l('कृषि विभाग', 'Agriculture Dept') },
-  { id: 'n3', publishedAt: d(2026, 9, 6), tag: 'health', icon: 'medical-bag', color: C.red, soft: C.redSoft, title: l('मुफ्त स्वास्थ्य शिविर', 'Free Health Camp'), body: l('15 सितंबर 2026 – प्राथमिक स्वास्थ्य केंद्र', '15 September 2026 – Primary Health Centre'), source: l('स्वास्थ्य विभाग', 'Health Dept') },
+  { id: 'n1', publishedAt: d(2026, 9, 1), tag: 'govt', icon: 'human-handsup', color: C.blue, soft: C.blueSoft, title: l('मुख्यमंत्री युवा संबल योजना', 'Mukhyamantri Yuva Sambal Yojana'), body: l('आवेदन की अंतिम तिथि – 30 सितंबर 2026', 'Last date to apply – 30 September 2026'), source: l('राजस्थान सरकार', 'Government of Rajasthan'), link: 'https://employment.livelihoods.rajasthan.gov.in' },
+  { id: 'n2', publishedAt: d(2026, 9, 3), tag: 'govt', icon: 'sprout', color: C.green, soft: C.greenSoft, title: l('कृषि विभाग की नई योजना', 'New Scheme from Agriculture Dept'), body: l('किसानों के लिए अनुदान की जानकारी', 'Subsidy information for farmers'), source: l('कृषि विभाग', 'Agriculture Dept'), link: 'https://rajkisan.rajasthan.gov.in' },
+  { id: 'n3', publishedAt: d(2026, 9, 6), tag: 'health', icon: 'medical-bag', color: C.red, soft: C.redSoft, title: l('मुफ्त स्वास्थ्य शिविर', 'Free Health Camp'), body: l('15 सितंबर 2026 – प्राथमिक स्वास्थ्य केंद्र', '15 September 2026 – Primary Health Centre'), source: l('स्वास्थ्य विभाग', 'Health Dept'), link: 'https://rajswasthya.rajasthan.gov.in' },
   { id: 'n4', publishedAt: d(2026, 9, 10), tag: 'panchayat', icon: 'calendar-month', color: C.orange, soft: C.orangeSoft, title: l('ग्राम सभा बैठक', 'Gram Sabha Meeting'), body: l('20 सितंबर 2026, समय: 11 बजे', '20 September 2026, 11 AM'), source: l('ग्राम पंचायत रूपावास', 'Gram Panchayat Roopawas') },
   { id: 'n5', publishedAt: d(2026, 9, 15), tag: 'panchayat', icon: 'water-alert', color: C.blue, soft: C.blueSoft, title: l('जल आपूर्ति में अस्थायी बाधा', 'Temporary Water Supply Disruption'), body: l('18 सितंबर 2026, सुबह 8–10 बजे', '18 September 2026, 8–10 AM'), source: l('पंचायत सूचना', 'Panchayat Notice') },
 ];

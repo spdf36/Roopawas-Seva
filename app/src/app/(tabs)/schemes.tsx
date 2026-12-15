@@ -2,7 +2,7 @@ import { DEPARTMENTS, SCHEME_GROUPS } from '@shared/data';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { useApplyScheme, useRequests, useSchemes } from '../../api/hooks';
-import { Badge, Btn, Bubble, Card, Empty, ErrorText, Loaded, NeedLogin, Row, Screen, Txt, useErrorText } from '../../components/ui';
+import { Badge, Btn, Bubble, Card, Empty, ErrorText, Loaded, NeedLogin, OfficialSources, Row, Screen, SourceLink, Txt, useErrorText } from '../../components/ui';
 import { useT, useUser } from '../../store';
 import { C } from '../../theme';
 
@@ -45,6 +45,7 @@ export default function Schemes() {
                     <Txt w="b" size={16}>{tl(sc.name)}</Txt>
                     <Txt size={14} color={C.sub}>{tl(sc.desc)}</Txt>
                     <Txt w="sb" size={12} color={g.color}>{tl(DEPARTMENTS[sc.dept] ?? DEPARTMENTS.panchayat)}</Txt>
+                    <SourceLink link={sc.link} />
                     {existing ? (
                       <Btn small outline color={C.green} icon="check-circle-outline" label={`${t('आवेदन किया गया', 'Applied')}  •  ${existing.id}`} onPress={() => router.push(`/request/${existing.id}`)} />
                     ) : isCitizen ? (
@@ -57,6 +58,7 @@ export default function Schemes() {
           );
         })}
       </Loaded>
+      <OfficialSources />
     </Screen>
   );
 }

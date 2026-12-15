@@ -2,7 +2,7 @@ import { C } from '@shared/colors';
 import { DEPARTMENTS, SCHEME_GROUPS } from '@shared/data';
 import { Link } from 'react-router-dom';
 import { useApplyScheme, useRequests, useSchemes } from '../api/hooks';
-import { Badge, Bubble, Empty, Icon, Loaded, NeedLogin, PageHead, tint, useErrorText } from '../components/ui';
+import { Badge, Bubble, Empty, Icon, Loaded, NeedLogin, OfficialSources, PageHead, SourceLink, tint, useErrorText } from '../components/ui';
 import { useT, useUser } from '../store';
 
 export function Schemes() {
@@ -49,6 +49,7 @@ export function Schemes() {
                         </div>
                         <p className="sub grow">{tl(sc.desc)}</p>
                         <div className="tiny" style={{ color: g.color, fontWeight: 600 }}>{tl(DEPARTMENTS[sc.dept] ?? DEPARTMENTS.panchayat)}</div>
+                        <SourceLink link={sc.link} />
                         {existing ? (
                           <Link to={`/requests/${existing.id}`} className="btn sm outline" style={tint('var(--green)')}>
                             <Icon name="check-circle-outline" size={17} />{t('आवेदन किया गया', 'Applied')}  •  {existing.id}
@@ -67,6 +68,7 @@ export function Schemes() {
           })}
         </Loaded>
       </div>
+      <OfficialSources />
     </div>
   );
 }
